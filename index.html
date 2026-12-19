@@ -1,0 +1,3403 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>デンつく！Ver.25〜全21科目マトリクス＆フェア連鎖＆1画面完結版〜</title>
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="デンつく！">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+
+<style>
+  :root {
+    --primary: #0f766e;
+    --primary-light: #14b8a6;
+    --primary-bg: #f0fdfa;
+    --accent: #f59e0b;
+    --accent-bg: #fffbeb;
+    --danger: #e11d48;
+    --danger-bg: #fff1f2;
+    --info: #0284c7;
+    --info-bg: #f0f9ff;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    height: 100dvh;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+    background-color: #cbd5e1;
+    color: var(--text);
+    line-height: 1.38;
+  }
+
+  body {
+    display: flex;
+    justify-content: center;
+  }
+
+  #app {
+    width: 100%;
+    max-width: 480px;
+    height: 100dvh;
+    background-color: var(--bg);
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 0 28px rgba(0,0,0,0.18);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* 超コンパクトヘッダー（1画面完結用） */
+  header {
+    background: linear-gradient(135deg, var(--primary), #0d9488);
+    color: white;
+    padding: 6px 10px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+  }
+
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+    gap: 4px;
+  }
+
+  .term-badge {
+    font-size: 0.85rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .month-pill {
+    background: #fde047;
+    color: #0f172a;
+    font-size: 0.72rem;
+    font-weight: 900;
+    padding: 1px 6px;
+    border-radius: 5px;
+  }
+
+  .period-pill {
+    background: rgba(255,255,255,0.22);
+    color: #ffffff;
+    font-size: 0.62rem;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+
+  .repeat-badge {
+    background: var(--danger);
+    color: white;
+    font-size: 0.62rem;
+    padding: 1px 5px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .lab-tag {
+    font-size: 0.64rem;
+    background: rgba(255,255,255,0.2);
+    padding: 2px 5px;
+    border-radius: 5px;
+    max-width: 90px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 700;
+  }
+
+  .dex-mini-btn {
+    background: #fef3c7;
+    color: #92400e;
+    border: none;
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* 体力＋4能力を1ブロックに集約 */
+  .status-compact-wrap {
+    display: grid;
+    grid-template-columns: 1.15fr 2fr;
+    gap: 6px;
+    background: rgba(0,0,0,0.18);
+    padding: 4px 7px;
+    border-radius: 8px;
+    align-items: center;
+  }
+
+  .stam-mini-box {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .stam-mini-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.65rem;
+    font-weight: 800;
+  }
+  .stamina-bar-bg {
+    width: 100%;
+    height: 6px;
+    background: rgba(255,255,255,0.22);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .stamina-bar-fill {
+    height: 100%;
+    transition: width 0.3s ease, background-color 0.3s ease;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3px;
+  }
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: rgba(255,255,255,0.08);
+    border-radius: 5px;
+    padding: 1px 2px;
+  }
+  .stat-label { font-size: 0.58rem; opacity: 0.9; font-weight: 700; line-height: 1.1; }
+  .stat-val-row { display: flex; align-items: baseline; gap: 2px; }
+  .stat-rank { font-size: 0.60rem; font-weight: 900; color: #fde047; }
+  .stat-val { font-size: 0.74rem; font-weight: 800; line-height: 1.1; }
+
+  /* 全21科目＋高学年の進級・卒業試験3枠 常時マトリクス（超薄型3列×8行） */
+  .matrix-panel {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 4px 8px;
+    flex-shrink: 0;
+  }
+  .matrix-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 3px;
+    font-size: 0.64rem;
+  }
+  .matrix-title { font-weight: 800; color: var(--primary); }
+  .matrix-hint { color: var(--text-muted); font-weight: 600; }
+
+  .matrix-grid-21 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2.5px;
+  }
+
+  .m-chip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5px 5px;
+    border-radius: 4px;
+    font-size: 0.63rem;
+    font-weight: 700;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #64748b;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    height: 18px;
+    transition: transform 0.1s, border-color 0.15s;
+  }
+  .m-chip.unlocked {
+    color: #1e293b;
+    background: #f0f9ff;
+    border-color: #bae6fd;
+  }
+  .m-chip.active-term {
+    border-color: #0284c7;
+    box-shadow: inset 0 0 0 1px #38bdf8;
+    font-weight: 900;
+  }
+  .m-chip.passed {
+    background: #f0fdf4;
+    border-color: #86efac;
+    color: #15803d;
+  }
+  .m-chip.lab-spec {
+    border-color: #fbbf24;
+  }
+  .m-chip.rel-up {
+    background: #fef3c7 !important;
+    border-color: #f59e0b !important;
+    color: #92400e !important;
+  }
+  .m-chip.rel-down {
+    background: #fae8ff !important;
+    border-color: #c026d3 !important;
+    color: #86198f !important;
+  }
+  .m-chip.rel-self {
+    background: #0f766e !important;
+    border-color: #0f766e !important;
+    color: #ffffff !important;
+  }
+  .m-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 78px;
+  }
+  .m-score {
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 下段：高学年統合進級・卒業試験3枠（1行×3列） */
+  .gate-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3px;
+    margin-top: 3px;
+    padding-top: 3px;
+    border-top: 1px dashed #cbd5e1;
+  }
+  .gate-chip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-size: 0.65rem;
+    font-weight: 800;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #475569;
+    height: 20px;
+  }
+  .gate-chip.active {
+    background: #fffbeb;
+    border-color: #f59e0b;
+    color: #92400e;
+  }
+  .gate-chip.pass {
+    background: #dcfce7;
+    border-color: #22c55e;
+    color: #14532d;
+  }
+  .gate-chip.hissyu {
+    border-color: #f43f5e;
+  }
+
+  /* 動的能力ミニバー */
+  .skills-bar {
+    background: #fffdf5;
+    border-bottom: 1px solid var(--border);
+    padding: 3px 8px;
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    overflow-x: auto;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .skills-bar::-webkit-scrollbar { display: none; }
+  .skills-title { font-size: 0.62rem; font-weight: 800; color: var(--text-muted); }
+  .skill-chip {
+    font-size: 0.63rem; font-weight: 700; background: var(--accent-bg); color: #b45309;
+    border: 1px solid #fcd34d; padding: 0px 6px; border-radius: 999px; cursor: pointer;
+    flex-shrink: 0;
+  }
+  .skill-chip.gold {
+    background: linear-gradient(135deg, #fef08a, #fde047);
+    color: #78350f;
+    border-color: #d97706;
+    font-weight: 900;
+  }
+  .skill-empty { font-size: 0.62rem; color: #94a3b8; }
+
+  /* 中央メイン領域（残り高さを自動調整してスクロール不要に） */
+  main {
+    flex: 1;
+    padding: 7px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow-y: auto;
+    min-height: 0;
+  }
+
+  .story-card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .story-head-row {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+  }
+  .story-head-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .scene-illus-wrap {
+    width: 104px;
+    height: 92px;
+    border-radius: 9px;
+    overflow: hidden;
+    background: #f0fdfa;
+    border: 1.5px solid #99f6e4;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .scene-illus-wrap.title-banner {
+    width: 100%;
+    height: 112px;
+  }
+  .scene-illus-wrap.world {
+    background: linear-gradient(135deg, #fefce8, #fef3c7);
+    border-color: #f59e0b;
+  }
+  .scene-illus-wrap.exam {
+    background: #fff1f2;
+    border-color: #fda4af;
+  }
+  .scene-illus-wrap svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .card-top-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .event-category {
+    display: inline-block; font-size: 0.64rem; font-weight: 800;
+    padding: 1px 7px; border-radius: 5px;
+    background: var(--primary-bg); color: var(--primary);
+  }
+  .event-category.dynamic { background: var(--accent-bg); color: #b45309; border: 1px solid #fde68a; }
+  .event-category.world { background: linear-gradient(135deg, #fef08a, #fde047); color: #78350f; border: 1px solid #f59e0b; }
+  .event-category.exam { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecdd3; }
+  .event-category.minus { background: #ffe4e6; color: #be123c; border: 1px solid #fda4af; }
+
+  .event-title { font-size: 0.92rem; font-weight: 900; color: var(--text); line-height: 1.25; }
+  .event-body { font-size: 0.78rem; color: #334155; white-space: pre-line; line-height: 1.42; }
+
+  .bubble-alert {
+    padding: 5px 8px; border-radius: 7px; font-size: 0.72rem; font-weight: 700;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .bubble-good { background: #f0fdf4; border: 1px solid #4ade80; color: #166534; }
+  .bubble-yellow { background: #fefce8; border: 1px solid #facc15; color: #854d0e; }
+  .bubble-red { background: #fff1f2; border: 1px solid #f43f5e; color: #9f1239; }
+
+  .dialogue-box {
+    background: #f1f5f9; border-left: 3px solid var(--primary);
+    padding: 5px 8px; border-radius: 0 6px 6px 0; font-size: 0.75rem;
+  }
+  .dialogue-speaker { font-weight: 800; font-size: 0.68rem; color: var(--primary); }
+
+  .result-banner {
+    background: #f8fafc; border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 8px; font-size: 0.72rem;
+  }
+  .delta-list { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
+  .delta-pill { font-size: 0.66rem; font-weight: 700; padding: 1px 5px; border-radius: 4px; }
+  .delta-plus { background: #dcfce7; color: #15803d; }
+  .delta-minus { background: #ffe4e6; color: #be123c; }
+  .delta-subj { background: #e0f2fe; color: #0369a1; }
+  .delta-forget { background: #fee2e2; color: #b91c1c; }
+
+  /* 下部アクションエリア（2列×2行グリッドで高さを圧縮し1画面完結！） */
+  .action-area {
+    padding: 6px 10px 10px;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .action-grid-2x2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .btn {
+    width: 100%;
+    min-height: 44px;
+    padding: 6px 8px;
+    border-radius: 9px;
+    border: 1.8px solid var(--primary);
+    background: var(--card);
+    color: var(--primary);
+    font-size: 0.76rem;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    transition: transform 0.1s;
+  }
+  .btn:active { transform: scale(0.97); background: var(--primary-bg); }
+  .btn-primary { background: var(--primary); color: white; text-align: center; align-items: center; font-size: 0.85rem; }
+  .btn-dex { border-color: #d97706; background: #fffbeb; color: #b45309; text-align: center; align-items: center; }
+  .btn-danger { border-color: var(--danger); color: var(--danger); background: var(--danger-bg); }
+  .btn-recover { border-color: #0284c7; color: #0369a1; background: #f0f9ff; }
+  .btn-world { border-color: #d97706; background: linear-gradient(135deg, #fffbeb, #fef3c7); color: #92400e; }
+
+  .btn-top-row { display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 3px; }
+  .cost-tag { font-size: 0.60rem; font-weight: 800; padding: 1px 4px; border-radius: 4px; background: #f1f5f9; color: #475569; white-space: nowrap; }
+  .cost-tag.plus { background: #dcfce7; color: #15803d; }
+  .btn-sub { font-size: 0.63rem; font-weight: 600; opacity: 0.88; margin-top: 1px; line-height: 1.2; }
+
+  /* タイトル・選択画面・エンディング画面用 */
+  .title-screen {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    justify-content: center;
+    flex: 1;
+    overflow-y: auto;
+  }
+  .logo-box {
+    background: linear-gradient(135deg, var(--primary), #0284c7);
+    color: white;
+    padding: 14px 12px;
+    border-radius: 16px;
+    text-align: center;
+  }
+  .logo-sub { font-size: 0.72rem; font-weight: 700; opacity: 0.92; }
+  .logo-main { font-size: 1.75rem; font-weight: 900; }
+  .logo-desc { font-size: 0.76rem; opacity: 0.95; }
+
+  .root-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+  .root-card {
+    background: var(--card); border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 8px 10px; text-align: left; cursor: pointer;
+  }
+  .root-card:active { border-color: var(--primary); background: var(--primary-bg); }
+  .root-card-header { display: flex; justify-content: space-between; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .root-name { font-weight: 800; font-size: 0.82rem; color: var(--primary); }
+  .root-bonus { font-size: 0.62rem; font-weight: 700; background: var(--primary-bg); color: var(--primary); padding: 1px 6px; border-radius: 5px; }
+  .root-detail { font-size: 0.71rem; color: var(--text-muted); margin-top: 2px; }
+
+  .lab-card-top { display: flex; align-items: center; gap: 8px; }
+  .lab-mini-svg { width: 36px; height: 36px; flex-shrink: 0; }
+  .lab-mini-svg svg { width: 100%; height: 100%; }
+
+  /* コレクターカード＆図鑑 */
+  .collector-card-frame {
+    width: 100%; max-width: 280px; margin: 0 auto 8px;
+    border-radius: 14px; padding: 5px;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+  }
+  .collector-card-frame.rarity-UR { background: linear-gradient(135deg, #f59e0b, #fde047, #d97706); }
+  .collector-card-frame.rarity-SSR { background: linear-gradient(135deg, #7c3aed, #38bdf8, #ec4899); }
+  .collector-card-frame.rarity-SR { background: linear-gradient(135deg, #0f766e, #2dd4bf, #0284c7); }
+  .collector-card-frame.rarity-R { background: linear-gradient(135deg, #0284c7, #7dd3fc); }
+  .collector-card-frame.rarity-N { background: linear-gradient(135deg, #ea580c, #fdba74); }
+  .collector-card-frame.rarity-C { background: linear-gradient(135deg, #475569, #94a3b8); }
+  .collector-card-inner { background: #ffffff; border-radius: 10px; overflow: hidden; }
+  .collector-card-header {
+    display: flex; justify-content: space-between; padding: 4px 8px;
+    font-size: 0.68rem; font-weight: 900; background: #0f172a; color: #fde047;
+  }
+  .collector-card-inner svg { width: 100%; height: 105px; display: block; }
+  .collector-card-footer { padding: 4px; font-size: 0.68rem; font-weight: 800; text-align: center; background: #f8fafc; }
+
+  .skill-emblem-box {
+    display: flex; align-items: center; gap: 8px; margin-top: 6px;
+    background: #fffbeb; padding: 6px 8px; border-radius: 9px; border: 1.5px solid #f59e0b;
+  }
+  .skill-emblem-svg { width: 44px; height: 44px; flex-shrink: 0; }
+  .skill-emblem-svg svg { width: 100%; height: 100%; }
+
+  .exam-list { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
+  .exam-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 5px 9px; border-radius: 6px; font-size: 0.78rem; font-weight: 700;
+    background: #f8fafc; border: 1px solid var(--border);
+  }
+  .exam-row.pass { background: #f0fdf4; border-color: #86efac; color: #166534; }
+  .exam-row.fail { background: #fff1f2; border-color: #fecdd3; color: #be123c; }
+
+  .dex-overlay, .modal-overlay {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72);
+    display: none; justify-content: center; align-items: center; z-index: 60; padding: 12px;
+  }
+  .dex-sheet {
+    width: 100%; max-width: 480px; height: 90dvh; background: var(--bg);
+    border-radius: 18px; display: flex; flex-direction: column; overflow: hidden;
+  }
+  .dex-header {
+    background: linear-gradient(135deg, #b45309, #d97706); color: white;
+    padding: 12px 14px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .dex-close {
+    background: rgba(255,255,255,0.22); border: none; color: white;
+    font-size: 0.8rem; font-weight: 800; padding: 5px 10px; border-radius: 7px; cursor: pointer;
+  }
+  .dex-tabs { display: grid; grid-template-columns: 1fr 1fr; background: white; border-bottom: 1px solid var(--border); }
+  .dex-tab {
+    padding: 8px; text-align: center; font-size: 0.8rem; font-weight: 800;
+    color: var(--text-muted); border: none; background: none; border-bottom: 3px solid transparent; cursor: pointer;
+  }
+  .dex-tab.active { color: #b45309; border-bottom-color: #d97706; background: #fffbeb; }
+  .dex-body { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .dex-card { background: white; border-radius: 11px; padding: 10px; border: 1.5px solid var(--border); }
+  .dex-card.unlocked { border-color: #fbbf24; background: #fffdf5; }
+  .dex-card.locked { background: #f1f5f9; border-style: dashed; }
+  .dex-card-art-wrap svg { width: 100%; height: 105px; display: block; border-radius: 8px; margin: 5px 0; }
+  .dex-card-locked-art {
+    margin: 5px 0; height: 64px; border-radius: 8px; background: #e2e8f0;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    color: #475569; font-weight: 900; font-size: 0.8rem;
+  }
+  .dex-hint { margin-top: 4px; font-size: 0.7rem; font-weight: 700; color: #0f766e; background: #f0fdfa; padding: 4px 7px; border-radius: 6px; }
+  .modal-box { background: white; border-radius: 14px; padding: 15px; max-width: 340px; width: 100%; }
+
+  .nickname-input {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 2px solid #0f766e;
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: #0f172a;
+    background: #f0fdfa;
+    margin-top: 4px;
+  }
+  .share-badge-box {
+    background: linear-gradient(135deg, #f0fdfa, #fffbeb);
+    border: 1.5px solid #0f766e;
+    border-radius: 10px;
+    padding: 7px 9px;
+    margin-bottom: 6px;
+    text-align: left;
+  }
+  .share-player-name {
+    font-size: 0.92rem;
+    font-weight: 900;
+    color: #0f766e;
+  }
+  .share-meta-line {
+    font-size: 0.66rem;
+    font-weight: 700;
+    color: #475569;
+  }
+  .copyright-footer {
+    font-size: 0.62rem;
+    color: #64748b;
+    text-align: center;
+    line-height: 1.35;
+    padding-top: 2px;
+  }
+
+
+  :root {
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  html, body {
+    background-color: #0f172a;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  #app {
+    max-width: 430px;
+    border-radius: 28px;
+    margin-top: var(--safe-top);
+    margin-bottom: var(--safe-bottom);
+    height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  @media (max-width: 480px) {
+    #app {
+      max-width: 100%;
+      border-radius: 0;
+      margin-top: 0;
+      margin-bottom: 0;
+      height: 100dvh;
+      border: none;
+      box-shadow: none;
+    }
+  }
+
+  header {
+    padding: 8px 12px 7px;
+  }
+
+  .m-chip {
+    height: 21px;
+    border-radius: 6px;
+    font-size: 0.65rem;
+    padding: 2px 6px;
+  }
+
+  .gate-chip {
+    height: 22px;
+    border-radius: 7px;
+    font-size: 0.67rem;
+  }
+
+  main {
+    padding: 8px 12px;
+  }
+
+  .story-card {
+    border-radius: 16px;
+    padding: 11px 12px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  }
+
+  .action-area {
+    padding: 8px 12px calc(10px + var(--safe-bottom));
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+  }
+
+  .action-grid-2x2 {
+    gap: 8px;
+  }
+
+  .btn {
+    min-height: 50px;
+    border-radius: 13px;
+    padding: 7px 10px;
+    font-size: 0.78rem;
+  }
+
+  .btn-primary {
+    min-height: 48px;
+    border-radius: 14px;
+    font-size: 0.88rem;
+  }
+
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+
+<div id="guideModal" class="dex-overlay" onclick="closeGuide()">
+  <div class="dex-sheet" onclick="event.stopPropagation()">
+    <div class="dex-header" style="background: linear-gradient(135deg, #0f766e, #0284c7);">
+      <div>
+        <h2 style="font-size:0.98rem; font-weight:900;">📖 デンつく！遊び方・システム解説書</h2>
+        <div style="font-size:0.7rem;">Ver.21 ／ © 2026 satokei（個人趣味フィクション）</div>
+      </div>
+      <button class="dex-close" onclick="closeGuide()">✕ 閉じる</button>
+    </div>
+    <div class="dex-body">
+      <div class="dex-card unlocked">
+        <div style="font-size:0.86rem; font-weight:900; color:#0f766e;">1. 1年の流れと体力コンディション</div>
+        <div style="font-size:0.74rem; color:#334155; margin-top:4px; line-height:1.48;">
+          ・<strong>4月〜3月</strong>の1年サイクルで6年間を歩みます。7月は前期試験、12月は後期・関門試験、1〜2月は再試験や6年次国家試験、<strong>6年3月は卒業式</strong>です。<br>
+          ・体力が<strong>30%未満（赤）</strong>になると行動効率や試験得点が大きく低下し、行動に必要な体力が足りないと体調不良で1ヶ月ダウンします。<br>
+          ・<strong>部活・休養・交流</strong>で体力を回復しつつ、最大体力や精神・魅力を育てましょう。
+        </div>
+      </div>
+      <div class="dex-card unlocked">
+        <div style="font-size:0.86rem; font-weight:900; color:#0f766e;">2. 全21科目マトリクス・フェア連鎖・忘却曲線</div>
+        <div style="font-size:0.74rem; color:#334155; margin-top:4px; line-height:1.48;">
+          ・科目チップをタップすると、その科目の<strong>土台（黄色）</strong>と<strong>応用先（紫色）</strong>がハイライトされます。基礎8講座がそれぞれ対等に臨床3科目ずつへ連鎖ボーナスを送ります。<br>
+          ・<strong>4〜7月は前期3科目</strong>、<strong>9〜12月は後期3科目</strong>に集中学習が乗り、<strong>8月（夏休み）や1〜3月</strong>は履修済みの全科目を底上げできます。<br>
+          ・<strong>忘却曲線：</strong>当月の学習対象から外れた履修済み科目は毎ターン減衰し、高得点科目ほど速く落ちます。長期休みや6年次の演習でケアしましょう。
+        </div>
+      </div>
+      <div class="dex-card unlocked">
+        <div style="font-size:0.86rem; font-weight:900; color:#0f766e;">3. 6年次のコマンド差別化＆国家試験合格条件</div>
+        <div style="font-size:0.74rem; color:#334155; margin-top:4px; line-height:1.48;">
+          ・<strong>講義・対策：</strong>基礎系が大きく伸び（+18）、学力・精神を鍛えます。<br>
+          ・<strong>国試演習：</strong>必修（80pt基準）と臨床系が大きく伸び（+18）、試験スコアの忘却を抑えます。<br>
+          ・<strong>国家試験合格の必須条件：</strong>必修80pt以上・基礎系70pt以上・臨床系70pt以上に加え、<strong>学力 B（1200以上）</strong>・<strong>精神 C（700以上）</strong>・<strong>当日体力30%以上</strong>が必要です。
+        </div>
+      </div>
+      <div class="dex-card unlocked">
+        <div style="font-size:0.86rem; font-weight:900; color:#0f766e;">4. 学会ステップアップ＆特殊キャリア・エンディング</div>
+        <div style="font-size:0.74rem; color:#334155; margin-top:4px; line-height:1.48;">
+          ・3年次以降の8月ラボ発表で<strong>日本口腔基礎科学会</strong>に挑戦➔受賞すると11月の<strong>JDSC（日本歯科学術会議）</strong>へ➔受賞すると翌年6月の<strong>WDSC（世界歯科学術会議）</strong>世界大会へステップアップします。<br>
+          ・技術・魅力・動的能力（15種）・研究室活動は、名開業医・二刀流・PI教授・創薬・教育改革・行政/歯科医師会・国際/WHO・WDSC世界王者などのカード分岐に関わります。
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="dexModal" class="dex-overlay" onclick="closeDex()">
+  <div class="dex-sheet" onclick="event.stopPropagation()">
+    <div class="dex-header">
+      <div>
+        <h2 style="font-size:0.98rem; font-weight:900;">📖 キャリアカード＆能力図鑑</h2>
+        <div style="font-size:0.72rem;" id="dexRateText">達成率：0%</div>
+      </div>
+      <button class="dex-close" onclick="closeDex()">✕ 閉じる</button>
+    </div>
+    <div class="dex-tabs">
+      <button id="tabEndings" class="dex-tab active" onclick="switchDexTab('endings')">🃏 キャリアカード (11種)</button>
+      <button id="tabSkills" class="dex-tab" onclick="switchDexTab('skills')">🏅 動的能力 (15種)</button>
+    </div>
+    <div class="dex-body" id="dexBody"></div>
+  </div>
+</div>
+
+<div id="skillModal" class="modal-overlay" onclick="closeModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div style="font-size:0.72rem; font-weight:800; color:#b45309;">🏅 開花した動的能力</div>
+    <div style="display:flex; align-items:center; gap:8px; margin:6px 0 10px;">
+      <div id="modalSkillEmblem" class="skill-emblem-svg"></div>
+      <h3 id="modalSkillName" style="font-size:0.98rem; color:#1e293b;"></h3>
+    </div>
+    <p id="modalSkillDesc" style="font-size:0.8rem; color:#475569; margin-bottom:12px;"></p>
+    <button class="btn btn-primary" style="min-height:38px;" onclick="closeModal()">閉じる</button>
+  </div>
+</div>
+
+<script>
+// ==========================================
+// 0. インラインSVGイラストライブラリ
+// ==========================================
+
+function getLabMiniSVG(labId) {
+  const icons = {
+    anatomy: `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#ccfbf1"/><path d="M16 14c4-3 12-3 16 0 3 4 2 11-1 16-2 3-3 7-4 7s-2-5-3-5-2 5-3 5-2-4-4-7c-3-5-4-12-1-16z" fill="#fff" stroke="#0f766e" stroke-width="2.2"/></svg>`,
+    physiology: `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#e0f2fe"/><path d="M6 26h8l4-12 6 22 5-16 4 6h9" fill="none" stroke="#0284c7" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    biochemistry: `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#fef3c7"/><path d="M16 10c0 10 16 10 16 20M32 10c0 10-16 10-16 20" fill="none" stroke="#d97706" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+    pathology: `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#fce7f3"/><circle cx="24" cy="24" r="14" fill="#fbcfe8" stroke="#db2777" stroke-width="2.2"/><circle cx="21" cy="22" r="3.5" fill="#be185d"/></svg>`,
+    microbiology: `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#dcfce7"/><ellipse cx="24" cy="24" rx="11" ry="7" transform="rotate(-25 24 24)" fill="#4ade80" stroke="#15803d" stroke-width="2"/></svg>`,
+    materials: `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#e0e7ff"/><polygon points="24,9 37,17 37,31 24,39 11,31 11,17" fill="#c7d2fe" stroke="#4338ca" stroke-width="2.2"/></svg>`,
+    pharmacology: `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#ffedd5"/><g transform="rotate(-35 24 24)"><rect x="12" y="17" width="24" height="14" rx="7" fill="#fff" stroke="#ea580c" stroke-width="2.2"/><path d="M24 17h5a7 7 0 0 1 0 14h-5z" fill="#fb923c"/></g></svg>`,
+    hygiene: `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#ccfbf1"/><circle cx="24" cy="25" r="13" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/></svg>`
+  };
+  return icons[labId] || icons.pharmacology;
+}
+
+function getSkillEmblemSVG(skillId) {
+  const emblems = {
+    raw_data_eye: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/><ellipse cx="32" cy="32" rx="18" ry="11" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/><circle cx="32" cy="32" r="6" fill="#0f766e"/></svg>`,
+    english_abstract: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#eff6ff" stroke="#1d4ed8" stroke-width="3"/><rect x="18" y="16" width="28" height="32" rx="3" fill="#ffffff" stroke="#1e40af" stroke-width="2.2"/><line x1="23" y1="25" x2="41" y2="25" stroke="#2563eb" stroke-width="3"/></svg>`,
+    poster_award: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#fef9c3" stroke="#d97706" stroke-width="3.2"/><polygon points="32,12 37,24 50,25 40,34 43,47 32,40 21,47 24,34 14,25 27,24" fill="#f59e0b" stroke="#92400e" stroke-width="2"/></svg>`,
+    jadr_winner: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#fffbeb" stroke="#e11d48" stroke-width="3.2"/><circle cx="32" cy="32" r="15" fill="#ffffff" stroke="#d97706" stroke-width="2.5"/><circle cx="32" cy="32" r="8" fill="#e11d48"/></svg>`,
+    iadr_champion: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#1e1b4b" stroke="#facc15" stroke-width="3.5"/><path d="M16 42 L20 22 L32 32 L44 22 L48 42 Z" fill="#facc15" stroke="#fef08a" stroke-width="2"/></svg>`,
+    all_dental_hero: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#fff7ed" stroke="#ea580c" stroke-width="3.2"/><path d="M22 18 h20 l-3 18 a7 7 0 0 1 -14 0 z" fill="#facc15" stroke="#c2410c" stroke-width="2"/><rect x="29" y="39" width="6" height="8" fill="#ea580c"/></svg>`,
+    lab_bond: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#ffedd5" stroke="#f97316" stroke-width="3"/><path d="M32 48 C16 38 14 23 23 19 C28 17 31 21 32 24 C33 21 36 17 41 19 C50 23 48 38 32 48 Z" fill="#fb7185" stroke="#e11d48" stroke-width="2"/></svg>`,
+    career_compass: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#e0e7ff" stroke="#4338ca" stroke-width="3"/><circle cx="32" cy="32" r="16" fill="#ffffff" stroke="#4338ca" stroke-width="2.2"/><polygon points="32,19 36,32 32,45 28,32" fill="#e11d48"/></svg>`,
+    cross_border: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#ccfbf1" stroke="#0f766e" stroke-width="3"/><path d="M14 40 Q32 16 50 40" fill="none" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/></svg>`,
+    organizer: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#f3e8ff" stroke="#7e22ce" stroke-width="3"/><circle cx="32" cy="32" r="12" fill="none" stroke="#7e22ce" stroke-width="4" stroke-dasharray="6 4"/></svg>`,
+    heartbreak_growth: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#fce7f3" stroke="#db2777" stroke-width="3"/><path d="M32 48 C18 39 16 25 24 21 C28 19 31 22 32 25 L30 32 L35 36 L32 48 Z" fill="#f472b6"/></svg>`,
+    hypothesis_note: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#ecfdf5" stroke="#059669" stroke-width="3"/><circle cx="32" cy="27" r="11" fill="#fef08a" stroke="#d97706" stroke-width="2.2"/></svg>`,
+    retake_master: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#ffe4e6" stroke="#be123c" stroke-width="3"/><path d="M32 14 C42 24 46 34 38 46 C34 51 26 51 23 45 C19 38 25 26 32 14 Z" fill="#f43f5e"/></svg>`,
+    vertical_network: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#e0f2fe" stroke="#0369a1" stroke-width="3"/><circle cx="32" cy="18" r="6" fill="#0284c7"/><circle cx="20" cy="42" r="6" fill="#14b8a6"/><circle cx="44" cy="42" r="6" fill="#f59e0b"/></svg>`,
+    empathy_healer: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#fff1f2" stroke="#e11d48" stroke-width="3"/><circle cx="32" cy="32" r="14" fill="#fbcfe8"/></svg>`
+  };
+  return emblems[skillId] || emblems.hypothesis_note;
+}
+
+function getEndingCardSVG(endingId) {
+  const cards = {
+    iadr_world_champion: `<svg viewBox="0 0 360 130"><rect width="360" height="130" fill="#1e1b4b"/><circle cx="180" cy="65" r="32" fill="#0284c7" stroke="#facc15" stroke-width="2.5"/><path d="M164 36 h32 l-4 26 a11 11 0 0 1 -24 0 z" fill="#facc15"/><text x="180" y="116" font-size="11" font-weight="900" fill="#fef08a" text-anchor="middle">WDSC WORLD CHAMPION</text></svg>`,
+    global_researcher: `<svg viewBox="0 0 360 130"><rect width="360" height="130" fill="#e0f2fe"/><circle cx="180" cy="62" r="38" fill="#0284c7" stroke="#fff" stroke-width="3"/><text x="180" y="118" font-size="10.5" font-weight="900" fill="#0369a1" text-anchor="middle">GLOBAL ORAL HEALTH &amp; WHO</text></svg>`,
+    pharma_innovator: `<svg viewBox="0 0 360 130"><rect width="360" height="130" fill="#fff7ed"/><polygon points="128,42 150,30 172,42 172,68 150,80 128,68" fill="none" stroke="#ea580c" stroke-width="3"/><rect x="195" y="45" width="64" height="30" rx="15" fill="#14b8a6" stroke="#0f766e" stroke-width="2.5"/><text x="180" y="116" font-size="10.5" font-weight="900" fill="#c2410c" text-anchor="middle">DRUG DISCOVERY INNOVATOR</text></svg>`,
+    edu_innovator: `<svg viewBox="0 0 360 130"><rect width="360" height="130" fill="#ecfdf5"/><rect x="85" y="20" width="190" height="78" rx="8" fill="#064e3b"/><circle cx="145" cy="58" r="16" fill="#fef08a"/><text x="180" y="116" font-size="10.5" font-weight="900" fill="#065f46" text-anchor="middle">DENTAL EDUCATION INNOVATOR</text></svg>`,
+    policy_leader: `<svg viewBox="0 0 360 130"><rect width="360" height="130" fill="#eff6ff"/><polygon points="180,18 125,44 235,44" fill="#1e3a8a"/><rect x="135" y="44" width="90" height="48" fill="#fff" stroke="#1e3a8a" stroke-width="2.5"/><text x="180" y="116" font-size="10.5" font-weight="900" fill="#1e3a8a" text-anchor="middle">HEALTH POLICY LEADER</text></svg>`,
+    pi_professor: `<svg viewBox="0 0 360 130"><rect width="360" height="130" fill="#f0fdfa"/><rect x="125" y="34" width="110" height="58" rx="6" fill="#0f766e"/><text x="180" y="68" font-size="14" font-weight="900" fill="#fde047" text-anchor="middle">PROFESSOR (PI)</text><text x="180" y="116" font-size="10.5" font-weight="900" fill="#0f766e" text-anchor="middle">PRINCIPAL INVESTIGATOR</text></svg>`,
+    dual_career: `<svg viewBox="0 0 360 130"><rect width="180" height="130" fill="#e0f2fe"/><rect x="180" width="180" height="130" fill="#f0fdfa"/><text x="180" y="68" font-size="13" font-weight="900" fill="#0f766e" text-anchor="middle">CLINICAL × RESEARCH</text><text x="180" y="116" font-size="10.5" font-weight="900" fill="#0f766e" text-anchor="middle">HYBRID DENTIST</text></svg>`,
+    master_clinician: `<svg viewBox="0 0 360 130"><rect width="360" height="130" fill="#fffbeb"/><rect x="115" y="36" width="130" height="56" rx="8" fill="#fff" stroke="#d97706" stroke-width="2.5"/><polygon points="108,40 180,14 252,40" fill="#f59e0b"/><text x="180" y="116" font-size="10.5" font-weight="900" fill="#b45309" text-anchor="middle">COMMUNITY DENTAL CLINIC</text></svg>`,
+    standard_dentist: `<svg viewBox="0 0 360 130"><rect width="360" height="130" fill="#f0f9ff"/><rect x="115" y="28" width="130" height="64" rx="6" fill="#fff" stroke="#0284c7" stroke-width="2.5"/><circle cx="180" cy="56" r="14" fill="#fef08a"/><text x="180" y="116" font-size="10.5" font-weight="900" fill="#0369a1" text-anchor="middle">LICENSED DENTIST (DDS)</text></svg>`,
+    ronin_challenger: `<svg viewBox="0 0 360 130"><rect width="360" height="130" fill="#ffedd5"/><text x="180" y="68" font-size="14" font-weight="900" fill="#c2410c" text-anchor="middle">必勝・来年リベンジ合格！</text><text x="180" y="116" font-size="10.5" font-weight="900" fill="#9a3412" text-anchor="middle">NEXT CHALLENGE</text></svg>`,
+    expelled_gameover: `<svg viewBox="0 0 360 130"><rect width="360" height="130" fill="#f1f5f9"/><text x="180" y="68" font-size="14" font-weight="900" fill="#475569" text-anchor="middle">学則規定・放校退学</text><text x="180" y="116" font-size="10.5" font-weight="900" fill="#475569" text-anchor="middle">NEW START</text></svg>`
+  };
+  return cards[endingId] || cards.standard_dentist;
+}
+
+function getSeasonSceneKey(month) {
+  if (month === 4) return "campus";
+  if (month === 5) return "season_may";
+  if (month === 6) return "season_june";
+  if (month === 8) return "season_aug";
+  if (month === 9) return "season_sep";
+  if (month === 10) return "season_oct";
+  if (month === 11) return "season_nov";
+  if (month === 1) return "season_jan";
+  if (month === 2) return "season_feb";
+  if (month === 3) return "season_mar";
+  return "campus";
+}
+
+function getSceneSVG(sceneType) {
+  const scenes = {
+    campus: `<svg viewBox="0 0 140 124" xmlns="http://www.w3.org/2000/svg">
+      <rect width="140" height="124" fill="#e0f2fe"/>
+      <rect x="28" y="34" width="84" height="68" rx="4" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+      <rect x="54" y="22" width="32" height="14" rx="3" fill="#0f766e"/><circle cx="70" cy="29" r="4" fill="#fde047"/>
+      <rect x="38" y="46" width="16" height="14" rx="2" fill="#bae6fd"/><rect x="86" y="46" width="16" height="14" rx="2" fill="#bae6fd"/>
+      <rect x="60" y="72" width="20" height="30" rx="2" fill="#14b8a6"/>
+      <circle cx="22" cy="66" r="22" fill="#fbcfe8"/><circle cx="14" cy="78" r="15" fill="#f472b6"/>
+      <circle cx="118" cy="66" r="22" fill="#fbcfe8"/><circle cx="126" cy="78" r="15" fill="#f472b6"/>
+      <rect y="102" width="140" height="22" fill="#99f6e4"/>
+      <circle cx="46" cy="18" r="3" fill="#f472b6"/><circle cx="96" cy="16" r="3" fill="#f472b6"/>
+    </svg>`,
+
+    season_may: `<svg viewBox="0 0 140 124" xmlns="http://www.w3.org/2000/svg">
+      <rect width="140" height="124" fill="#e0f2fe"/>
+      <circle cx="116" cy="24" r="13" fill="#facc15"/>
+      <rect y="102" width="140" height="22" fill="#86efac"/>
+      <line x1="24" y1="14" x2="24" y2="108" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="24" cy="13" r="6" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>
+      <path d="M27 22 Q68 15 104 24 Q68 32 27 29 Z" fill="#a855f7"/>
+      <path d="M27 38 Q78 26 124 42 Q110 50 124 58 Q78 62 27 50 Z" fill="#1e293b"/>
+      <circle cx="40" cy="44" r="3.5" fill="#fff"/><circle cx="40" cy="44" r="1.8" fill="#0f172a"/>
+      <path d="M27 64 Q72 54 112 68 Q100 74 112 81 Q72 84 27 74 Z" fill="#e11d48"/>
+      <circle cx="38" cy="69" r="3" fill="#fff"/><circle cx="38" cy="69" r="1.5" fill="#0f172a"/>
+      <path d="M27 86 Q64 78 96 89 Q86 94 96 99 Q64 101 27 94 Z" fill="#0284c7"/>
+    </svg>`,
+
+    season_june: `<svg viewBox="0 0 140 124" xmlns="http://www.w3.org/2000/svg">
+      <rect width="140" height="124" fill="#e2e8f0"/>
+      <rect y="102" width="140" height="22" fill="#94a3b8"/>
+      <line x1="24" y1="16" x2="19" y2="30" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+      <line x1="114" y1="18" x2="109" y2="32" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+      <path d="M26 60 A44 38 0 0 1 114 60 Q92 52 70 60 Q48 52 26 60 Z" fill="#0d9488" stroke="#0f766e" stroke-width="2"/>
+      <path d="M70 60 v34 a6 6 0 0 1 -12 0" fill="none" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="30" cy="88" r="15" fill="#818cf8"/><circle cx="24" cy="84" r="5" fill="#c7d2fe"/><circle cx="36" cy="84" r="5" fill="#a5b4fc"/>
+      <circle cx="110" cy="88" r="15" fill="#f472b6"/><circle cx="104" cy="84" r="5" fill="#fbcfe8"/><circle cx="116" cy="84" r="5" fill="#f9a8d4"/>
+    </svg>`,
+
+    season_aug: `<svg viewBox="0 0 140 124" xmlns="http://www.w3.org/2000/svg">
+      <rect width="140" height="124" fill="#bae6fd"/>
+      <circle cx="32" cy="28" r="15" fill="#f97316"/><circle cx="32" cy="28" r="11" fill="#facc15"/>
+      <circle cx="96" cy="40" r="16" fill="#fff"/><circle cx="114" cy="34" r="18" fill="#fff"/><circle cx="126" cy="44" r="14" fill="#fff"/>
+      <rect y="102" width="140" height="22" fill="#4ade80"/>
+      <line x1="68" y1="62" x2="68" y2="106" stroke="#15803d" stroke-width="4.5"/>
+      <circle cx="68" cy="58" r="20" fill="#facc15" stroke="#eab308" stroke-width="2.5"/>
+      <circle cx="68" cy="58" r="10" fill="#78350f"/>
+    </svg>`,
+
+    season_sep: `<svg viewBox="0 0 140 124" xmlns="http://www.w3.org/2000/svg">
+      <rect width="140" height="124" fill="#1e1b4b"/>
+      <rect y="102" width="140" height="22" fill="#312e81"/>
+      <circle cx="100" cy="36" r="22" fill="#fef08a"/>
+      <path d="M24 104 Q28 64 42 42 M32 104 Q40 70 54 52" fill="none" stroke="#fde68a" stroke-width="2.5" stroke-linecap="round"/>
+      <polygon points="64,90 104,90 98,104 70,104" fill="#d97706"/>
+      <circle cx="74" cy="84" r="5.5" fill="#fff"/><circle cx="84" cy="84" r="5.5" fill="#fff"/><circle cx="94" cy="84" r="5.5" fill="#fff"/>
+      <circle cx="79" cy="74" r="5.5" fill="#fff"/><circle cx="89" cy="74" r="5.5" fill="#fff"/>
+      <circle cx="84" cy="64" r="5.5" fill="#facc15"/>
+    </svg>`,
+
+    season_oct: `<svg viewBox="0 0 140 124" xmlns="http://www.w3.org/2000/svg">
+      <rect width="140" height="124" fill="#ffedd5"/>
+      <rect y="102" width="140" height="22" fill="#fdba74"/>
+      <line x1="30" y1="62" x2="30" y2="104" stroke="#15803d" stroke-width="3"/>
+      <circle cx="30" cy="58" r="13" fill="#f472b6"/><circle cx="30" cy="58" r="4.5" fill="#facc15"/>
+      <ellipse cx="86" cy="80" rx="26" ry="20" fill="#f97316" stroke="#c2410c" stroke-width="2"/>
+      <ellipse cx="86" cy="80" rx="13" ry="20" fill="#fb923c" stroke="#c2410c" stroke-width="1.5"/>
+      <rect x="82" y="54" width="8" height="8" rx="2" fill="#15803d"/>
+    </svg>`,
+
+    season_nov: `<svg viewBox="0 0 140 124" xmlns="http://www.w3.org/2000/svg">
+      <rect width="140" height="124" fill="#fef3c7"/>
+      <rect y="102" width="140" height="22" fill="#f59e0b"/>
+      <circle cx="44" cy="56" r="28" fill="#ef4444"/><circle cx="30" cy="68" r="18" fill="#dc2626"/>
+      <rect x="41" y="78" width="6" height="24" fill="#78350f"/>
+      <circle cx="98" cy="56" r="28" fill="#facc15"/><circle cx="112" cy="68" r="18" fill="#eab308"/>
+      <rect x="95" y="78" width="6" height="24" fill="#78350f"/>
+      <circle cx="70" cy="30" r="4" fill="#dc2626"/><circle cx="72" cy="84" r="4" fill="#eab308"/>
+    </svg>`,
+
+    season_jan: `<svg viewBox="0 0 140 124" xmlns="http://www.w3.org/2000/svg">
+      <rect width="140" height="124" fill="#fff1f2"/>
+      <circle cx="70" cy="76" r="34" fill="#f97316" opacity="0.85"/>
+      <rect y="96" width="140" height="28" fill="#fecdd3"/>
+      <rect x="14" y="74" width="22" height="24" rx="2" fill="#15803d"/>
+      <rect x="18" y="48" width="6" height="26" fill="#4ade80"/><rect x="26" y="42" width="6" height="32" fill="#22c55e"/>
+      <rect x="104" y="74" width="22" height="24" rx="2" fill="#15803d"/>
+      <rect x="108" y="42" width="6" height="32" fill="#22c55e"/><rect x="116" y="48" width="6" height="26" fill="#4ade80"/>
+      <ellipse cx="70" cy="90" rx="20" ry="9" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
+      <ellipse cx="70" cy="78" rx="14" ry="8" fill="#fff" stroke="#cbd5e1" stroke-width="1.5"/>
+      <circle cx="70" cy="67" r="5" fill="#f97316"/>
+    </svg>`,
+
+    season_feb: `<svg viewBox="0 0 140 124" xmlns="http://www.w3.org/2000/svg">
+      <rect width="140" height="124" fill="#fefce8"/>
+      <rect y="102" width="140" height="22" fill="#fde047"/>
+      <polygon points="36,30 43,14 50,30" fill="#facc15"/><polygon points="62,30 69,14 76,30" fill="#facc15"/>
+      <circle cx="56" cy="58" r="26" fill="#ef4444" stroke="#b91c1c" stroke-width="2"/>
+      <circle cx="47" cy="54" r="3.5" fill="#fff"/><circle cx="65" cy="54" r="3.5" fill="#fff"/>
+      <path d="M46 68 Q56 75 66 68" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+      <rect x="92" y="66" width="34" height="32" rx="3" fill="#d97706" stroke="#92400e" stroke-width="2"/>
+      <circle cx="101" cy="61" r="4.5" fill="#fde047"/><circle cx="110" cy="59" r="4.5" fill="#fde047"/><circle cx="118" cy="62" r="4.5" fill="#fde047"/>
+    </svg>`,
+
+    season_mar: `<svg viewBox="0 0 140 124" xmlns="http://www.w3.org/2000/svg">
+      <rect width="140" height="124" fill="#e0f2fe"/>
+      <rect y="88" width="140" height="36" fill="#86efac"/>
+      <circle cx="28" cy="84" r="8" fill="#facc15"/><circle cx="44" cy="82" r="9" fill="#fde047"/>
+      <circle cx="96" cy="82" r="9" fill="#fde047"/><circle cx="112" cy="85" r="8" fill="#facc15"/>
+      <ellipse cx="63" cy="46" rx="9" ry="6" transform="rotate(-25 63 46)" fill="#fff" stroke="#0284c7" stroke-width="1.5"/>
+      <ellipse cx="77" cy="46" rx="9" ry="6" transform="rotate(25 77 46)" fill="#fff" stroke="#0284c7" stroke-width="1.5"/>
+      <line x1="70" y1="40" x2="70" y2="52" stroke="#334155" stroke-width="2"/>
+    </svg>`,
+
+    study: `<svg viewBox="0 0 140 124" xmlns="http://www.w3.org/2000/svg">
+      <rect width="140" height="124" fill="#f0f9ff"/>
+      <rect y="102" width="140" height="22" fill="#cbd5e1"/>
+      <rect x="20" y="84" width="44" height="16" rx="3" fill="#0284c7"/>
+      <rect x="24" y="68" width="40" height="16" rx="3" fill="#0f766e"/>
+      <path d="M56 96 L56 44 Q78 38 92 46 Q106 38 126 44 L126 96 Q106 90 92 98 Q78 90 56 96 Z" fill="#fff" stroke="#334155" stroke-width="2"/>
+      <line x1="92" y1="46" x2="92" y2="98" stroke="#94a3b8" stroke-width="1.5"/>
+      <circle cx="108" cy="70" r="8" fill="#fef08a" stroke="#d97706" stroke-width="1.8"/>
+    </svg>`,
+
+    practice_basic: `<svg viewBox="0 0 140 124" xmlns="http://www.w3.org/2000/svg">
+      <rect width="140" height="124" fill="#f0f9ff"/>
+      <rect y="102" width="140" height="22" fill="#bae6fd"/>
+      <path d="M46 28 c9-7 20-3 26 0 c6-3 17-7 26 0 c10 9 7 26 2 38 c-3 9-5 21-12 21 c-5 0-8-12-16-12 c-8 0-11 12-16 12 c-7 0-9-12-12-21 c-5-12-8-29 2-38 z" fill="#fff" stroke="#0284c7" stroke-width="2.5"/>
+      <line x1="18" y1="96" x2="44" y2="68" stroke="#64748b" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="48" cy="64" r="9" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+    </svg>`,
+
+    practice_clinical: `<svg viewBox="0 0 140 124" xmlns="http://www.w3.org/2000/svg">
+      <rect width="140" height="124" fill="#f0fdfa"/>
+      <rect y="102" width="140" height="22" fill="#cbd5e1"/>
+      <path d="M24 102 v-72 q0-12 12-12 h24" fill="none" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>
+      <rect x="56" y="10" width="24" height="14" rx="5" fill="#fef08a" stroke="#d97706" stroke-width="2"/>
+      <polygon points="68,24 52,54 84,54" fill="rgba(254,240,138,0.45)"/>
+      <path d="M42 64 l28 20 h36 l16-12" fill="none" stroke="#0d9488" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="74" y="86" width="24" height="16" rx="3" fill="#334155"/>
+    </svg>`,
+
+    social: `<svg viewBox="0 0 140 124" xmlns="http://www.w3.org/2000/svg">
+      <rect width="140" height="124" fill="#fffbeb"/>
+      <rect y="102" width="140" height="22" fill="#fde68a"/>
+      <circle cx="46" cy="56" r="16" fill="#fed7aa" stroke="#d97706" stroke-width="2"/>
+      <path d="M28 102 c0-20 36-20 36 0 z" fill="#38bdf8"/>
+      <circle cx="94" cy="56" r="16" fill="#fed7aa" stroke="#0f766e" stroke-width="2"/>
+      <path d="M76 102 c0-20 36-20 36 0 z" fill="#14b8a6"/>
+      <path d="M70 28 c-4-6-11-2-11 4 c0 5 11 11 11 11 c0 0 11-6 11-11 c0-6-7-10-11-4 z" fill="#f43f5e"/>
+    </svg>`,
+
+    down: `<svg viewBox="0 0 140 124" xmlns="http://www.w3.org/2000/svg">
+      <rect width="140" height="124" fill="#fff1f2"/>
+      <rect x="18" y="68" width="104" height="32" rx="5" fill="#fff" stroke="#e11d48" stroke-width="2"/>
+      <circle cx="38" cy="54" r="12" fill="#fda4af"/>
+      <path d="M54 64 h64 v24 h-64 z" fill="#fb7185"/>
+      <text x="70" y="32" font-size="12" font-weight="bold" fill="#e11d48" text-anchor="middle">Zzz... ダウン中</text>
+    </svg>`,
+
+    exam: `<svg viewBox="0 0 140 124" xmlns="http://www.w3.org/2000/svg">
+      <rect width="140" height="124" fill="#fff1f2"/>
+      <rect x="28" y="18" width="84" height="88" rx="5" fill="#fff" stroke="#334155" stroke-width="2"/>
+      <rect x="38" y="28" width="44" height="8" rx="2" fill="#e11d48"/>
+      <circle cx="46" cy="50" r="4" fill="#334155"/><circle cx="60" cy="50" r="4" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+      <circle cx="46" cy="66" r="4" fill="none" stroke="#94a3b8" stroke-width="1.5"/><circle cx="60" cy="66" r="4" fill="#334155"/>
+      <circle cx="46" cy="82" r="4" fill="none" stroke="#94a3b8" stroke-width="1.5"/><circle cx="60" cy="82" r="4" fill="none" stroke="#94a3b8" stroke-width="1.5"/><circle cx="74" cy="82" r="4" fill="#334155"/>
+    </svg>`,
+
+    graduation: `<svg viewBox="0 0 140 124" xmlns="http://www.w3.org/2000/svg">
+      <rect width="140" height="124" fill="#fff1f2"/>
+      <rect y="98" width="140" height="26" fill="#fbcfe8"/>
+      <polygon points="70,16 32,32 70,46 108,32" fill="#1e293b"/>
+      <rect x="52" y="40" width="36" height="12" rx="3" fill="#334155"/>
+      <path d="M98 34 v18" stroke="#facc15" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="98" cy="53" r="3" fill="#f59e0b"/>
+      <rect x="40" y="62" width="60" height="36" rx="4" fill="#fff" stroke="#d97706" stroke-width="2.2"/>
+      <circle cx="70" cy="76" r="7" fill="#fef08a" stroke="#f59e0b" stroke-width="1.5"/>
+      <line x1="50" y1="89" x2="90" y2="89" stroke="#0f766e" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="22" cy="24" r="3.5" fill="#f472b6"/><circle cx="118" cy="26" r="3.5" fill="#f472b6"/>
+    </svg>`,
+
+    conference: `<svg viewBox="0 0 140 124" xmlns="http://www.w3.org/2000/svg">
+      <rect width="140" height="124" fill="#fefce8"/>
+      <circle cx="70" cy="54" r="32" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
+      <path d="M54 34 h32 l-4 24 a10 10 0 0 1 -24 0 z" fill="#facc15" stroke="#b45309" stroke-width="2"/>
+      <rect x="66" y="66" width="8" height="14" fill="#d97706"/>
+      <rect x="56" y="80" width="28" height="7" rx="2" fill="#78350f"/>
+      <text x="70" y="106" font-size="9.5" font-weight="bold" fill="#b45309" text-anchor="middle">GREAT ACHIEVEMENT</text>
+    </svg>`
+  };
+  return scenes[sceneType] || scenes.campus;
+}
+
+// ==========================================
+// 1. 全21科目マスター ＆ フェアな8基礎講座シナジー定義
+// ==========================================
+
+// 全21科目（基礎教養3＋基礎歯学8＋臨床歯学10）
+const ALL_21_SUBJECTS = [
+  // 1年前期（教養3）
+  { name: "物理学", short: "物理", year: 1, term: "zenki", group: "kyoyo" },
+  { name: "化学", short: "化学", year: 1, term: "zenki", group: "kyoyo" },
+  { name: "生物学", short: "生物", year: 1, term: "zenki", group: "kyoyo" },
+  // 1年後期（基礎3）
+  { name: "解剖学", short: "解剖", year: 1, term: "kouki", group: "basic8" },
+  { name: "生理学", short: "生理", year: 1, term: "kouki", group: "basic8" },
+  { name: "生化学", short: "生化", year: 1, term: "kouki", group: "basic8" },
+  // 2年前期（基礎3）
+  { name: "病理学", short: "病理", year: 2, term: "zenki", group: "basic8" },
+  { name: "細菌学", short: "細菌", year: 2, term: "zenki", group: "basic8" },
+  { name: "歯科理工学", short: "理工", year: 2, term: "zenki", group: "basic8" },
+  // 2年後期（臨床1＋基礎2）
+  { name: "歯科保存学", short: "保存", year: 2, term: "kouki", group: "clinical10" },
+  { name: "歯科薬理学", short: "薬理", year: 2, term: "kouki", group: "basic8" },
+  { name: "衛生学", short: "衛生", year: 2, term: "kouki", group: "basic8" },
+  // 3年前期（臨床3）
+  { name: "クラウンブリッジ", short: "クラブリ", year: 3, term: "zenki", group: "clinical10" },
+  { name: "歯周病学", short: "歯周", year: 3, term: "zenki", group: "clinical10" },
+  { name: "歯内療法学", short: "歯内", year: 3, term: "zenki", group: "clinical10" },
+  // 3年後期（臨床3）
+  { name: "口腔外科学", short: "口外", year: 3, term: "kouki", group: "clinical10" },
+  { name: "歯科放射線学", short: "放射", year: 3, term: "kouki", group: "clinical10" },
+  { name: "有床義歯学", short: "有床", year: 3, term: "kouki", group: "clinical10" },
+  // 4年前期（臨床3）
+  { name: "小児歯科学", short: "小児", year: 4, term: "zenki", group: "clinical10" },
+  { name: "歯科矯正学", short: "矯正", year: 4, term: "zenki", group: "clinical10" },
+  { name: "歯科麻酔学", short: "麻酔", year: 4, term: "zenki", group: "clinical10" }
+];
+
+// ★ フェアな科目間シナジーマップ（薬理学の一極集中を防ぎ、基礎8科目がそれぞれ対等に臨床3科目ずつを支える設計）
+const SUBJECT_LINKS = {
+  // 教養3 ➔ 基礎8
+  "物理学": ["歯科理工学", "歯科放射線学"],
+  "化学": ["生化学", "歯科理工学", "衛生学"],
+  "生物学": ["解剖学", "生理学", "細菌学", "病理学"],
+  // 基礎8 ➔ 臨床10（全8基礎科目がそれぞれ臨床3科目ずつを対等に担当！）
+  "解剖学": ["口腔外科学", "歯科麻酔学", "有床義歯学"],
+  "生理学": ["歯科麻酔学", "有床義歯学", "クラウンブリッジ"],
+  "生化学": ["歯科保存学", "歯内療法学", "歯周病学"],
+  "病理学": ["口腔外科学", "歯周病学", "歯科放射線学"],
+  "細菌学": ["歯周病学", "歯内療法学", "歯科保存学"],
+  "歯科理工学": ["クラウンブリッジ", "有床義歯学", "歯科矯正学"],
+  "歯科薬理学": ["歯科麻酔学", "口腔外科学", "歯周病学"],
+  "衛生学": ["小児歯科学", "歯科保存学", "歯科矯正学"],
+  // 臨床10 ➔ 6年次統合領域への繋がり（表示用）
+  "歯科保存学": [],
+  "歯内療法学": [],
+  "歯周病学": [],
+  "クラウンブリッジ": [],
+  "有床義歯学": [],
+  "口腔外科学": [],
+  "歯科放射線学": [],
+  "小児歯科学": [],
+  "歯科矯正学": [],
+  "歯科麻酔学": []
+};
+
+function getUpstreamSubjects(targetName) {
+  const ups = [];
+  for (const [src, dests] of Object.entries(SUBJECT_LINKS)) {
+    if (dests.includes(targetName)) ups.push(src);
+  }
+  return ups;
+}
+
+const STORAGE_KEY = "dentsuku_encyclopedia_v25";
+
+function safeNum(val, fallback = 0) {
+  const n = Number(val);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function loadDex() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        endings: Array.isArray(parsed.endings) ? parsed.endings : [],
+        skills: Array.isArray(parsed.skills) ? parsed.skills : [],
+        clears: safeNum(parsed.clears, 0)
+      };
+    }
+  } catch (e) {}
+  return { endings: [], skills: [], clears: 0 };
+}
+
+function saveDexSkill(skillId) {
+  const dex = loadDex();
+  if (!dex.skills.includes(skillId)) {
+    dex.skills.push(skillId);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(dex));
+  }
+}
+
+function saveDexEnding(endingId) {
+  const dex = loadDex();
+  if (!dex.endings.includes(endingId)) {
+    dex.endings.push(endingId);
+  }
+  dex.clears = safeNum(dex.clears, 0) + 1;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(dex));
+}
+
+function resetDex() {
+  if (confirm("キャリア認定カード図鑑の記録をリセットしますか？")) {
+    localStorage.removeItem(STORAGE_KEY);
+    renderDexContent();
+    render();
+  }
+}
+
+const ROOTS = [
+  {
+    id: "clinic_inherit",
+    name: "歯科医院の子供（継ぐ医院あり）",
+    bonusText: "技術・魅力が伸びやすい",
+    detail: "実家は地域で評判の歯科医院。将来は自分が継ぐ予定だが、「ただ親と同じ道を行くだけでいいのか？」という想いも胸にある。",
+    stats: { academic: 90, skill: 140, stamina: 100, maxStamina: 100, mental: 115, charm: 135 },
+    growth: { academic: 1.0, skill: 1.28, mental: 1.08, charm: 1.22 }
+  },
+  {
+    id: "clinic_no_inherit",
+    name: "歯科医院の子供（継ぐ医院なし）",
+    bonusText: "学力・技術が伸びやすい",
+    detail: "親は歯科医師だが自分の進路はゼロから切り拓く必要がある。医療の世界への理解とハングリー精神を持つ。",
+    stats: { academic: 120, skill: 120, stamina: 100, maxStamina: 100, mental: 120, charm: 110 },
+    growth: { academic: 1.18, skill: 1.22, mental: 1.14, charm: 1.08 }
+  },
+  {
+    id: "med_fail",
+    name: "医学部落ち（仮面・再受験迷いあり）",
+    bonusText: "学力が極めて伸びやすい",
+    detail: "もともとは医学部志望だったが歯学部へ進学。複雑な気持ちを抱えつつも、圧倒的な基礎学力と論理的思考力を秘めている。",
+    stats: { academic: 185, skill: 80, stamina: 95, maxStamina: 95, mental: 105, charm: 85 },
+    growth: { academic: 1.38, skill: 1.0, mental: 1.08, charm: 1.0 }
+  },
+  {
+    id: "pure_dent",
+    name: "最初から歯科医師目指し",
+    bonusText: "技術・精神が伸びやすい",
+    detail: "「口腔から人々の健康を支えたい」と真っ直ぐな志を持って入学した王道タイプ。実習や臨床への意欲が高い。",
+    stats: { academic: 110, skill: 120, stamina: 105, maxStamina: 105, mental: 140, charm: 110 },
+    growth: { academic: 1.08, skill: 1.22, mental: 1.28, charm: 1.08 }
+  },
+  {
+    id: "transfer",
+    name: "大卒編入（他学部・社会人経験あり）",
+    bonusText: "1年前期教養に超ボーナス！",
+    detail: "一度大学を卒業してから歯学の門を叩いたキャリア組。教養・基礎科学はすでに習得済みで、1年前期は一度も勉強しなくてもラボ通い1回で合格圏へ！",
+    stats: { academic: 145, skill: 95, stamina: 90, maxStamina: 90, mental: 160, charm: 135 },
+    growth: { academic: 1.22, skill: 1.05, mental: 1.25, charm: 1.18 }
+  },
+  {
+    id: "apathetic",
+    name: "無気力（周囲の勧めで入学）",
+    bonusText: "大器晩成・動的能力で化ける",
+    detail: "「とりあえず資格が取れるから」と周囲に勧められて入学。今はまだ明確な夢がないが、出会いをきっかけに大きく化ける可能性を秘める。",
+    stats: { academic: 75, skill: 75, stamina: 110, maxStamina: 110, mental: 105, charm: 95 },
+    growth: { academic: 0.95, skill: 0.95, mental: 1.12, charm: 1.18 }
+  }
+];
+
+const LABS = [
+  { id: "anatomy", name: "解剖学講座", targetSubject: "解剖学", termLabel: "1年後期", bonusText: "『解剖学』初期+15 ＆ ラボ時+5", detail: "顎顔面の神経・血管・顎骨構造を解明。口腔外科・歯科麻酔・有床義歯へ連鎖ボーナス。", statBoost: { skill: 15, academic: 10, mental: 10 } },
+  { id: "physiology", name: "生理学講座", targetSubject: "生理学", termLabel: "1年後期", bonusText: "『生理学』初期+15 ＆ ラボ時+5", detail: "唾液分泌・味覚・疼痛伝導・顎運動を解析。歯科麻酔・有床義歯・クラブリへ連鎖ボーナス。", statBoost: { academic: 15, mental: 18 } },
+  { id: "biochemistry", name: "生化学講座", targetSubject: "生化学", termLabel: "1年後期", bonusText: "『生化学』初期+15 ＆ ラボ時+5", detail: "骨代謝・硬組織形成・細胞シグナルを研究。歯科保存・歯内療法・歯周病へ連鎖ボーナス。", statBoost: { academic: 20, mental: 15 } },
+  { id: "pathology", name: "病理学講座", targetSubject: "病理学", termLabel: "2年前期", bonusText: "『病理学』初期+15 ＆ ラボ時+5", detail: "口腔がんや粘膜疾患の組織診断を追求。口腔外科・歯周病・歯科放射線へ連鎖ボーナス。", statBoost: { academic: 12, skill: 13, mental: 10 } },
+  { id: "microbiology", name: "細菌学講座", targetSubject: "細菌学", termLabel: "2年前期", bonusText: "『細菌学』初期+15 ＆ ラボ時+5", detail: "う蝕・歯周病菌・口腔バイオフィルムを研究。歯周病・歯内療法・歯科保存へ連鎖ボーナス。", statBoost: { academic: 13, charm: 12, mental: 10 } },
+  { id: "materials", name: "歯科理工学講座", targetSubject: "歯科理工学", termLabel: "2年前期", bonusText: "『歯科理工学』初期+15 ＆ ラボ時+5", detail: "生体材料・セラミックス・矯正ワイヤーを研究。クラブリ・有床義歯・歯科矯正へ連鎖ボーナス。", statBoost: { skill: 22, academic: 5, mental: 10 } },
+  { id: "pharmacology", name: "歯科薬理学講座", targetSubject: "歯科薬理学", termLabel: "2年後期", bonusText: "『歯科薬理学』初期+15 ＆ ラボ時+5", detail: "局所麻酔薬・鎮痛薬・抗菌薬・新規創薬を研究。歯科麻酔・口腔外科・歯周病へ連鎖ボーナス。", statBoost: { academic: 15, mental: 18 } },
+  { id: "hygiene", name: "衛生学講座", targetSubject: "衛生学", termLabel: "2年後期", bonusText: "『衛生学』初期+15 ＆ ラボ時+5", detail: "予防歯科・フッ化物・疫学・地域保健を研究。小児歯科・歯科保存・歯科矯正へ連鎖ボーナス。", statBoost: { charm: 16, mental: 18 } }
+];
+
+const DYNAMIC_SKILLS = {
+  raw_data_eye: { name: "生データの眼", isGold: false, desc: "生データの波形から新仮説を見抜く洞察力。研究室コマンドの伸びが大幅UP！", hint: "学力300以上で「研究室に通う」を2回以上実行" },
+  english_abstract: { name: "英語論文の読解眼", isGold: false, desc: "最新英語論文を読み解き議論できる語学センス。11月JDSC挑戦の必須鍵！", hint: "2年次以降に「研究室に通う」を3回以上実行" },
+  poster_award: { name: "🏆 優秀ポスター賞受賞者", isGold: true, desc: "日本日本口腔基礎科学会ポスター発表で優秀賞を受賞！11月JDSC挑戦権を獲得！", hint: "3年次以降の8月、ラボ通い3回以上＋学力950・技術900以上" },
+  jadr_winner: { name: "🇯🇵 JDSC優秀発表賞（日本代表）", isGold: true, desc: "11月JDSC学術大会で英語発表を制し受賞！翌年6月WDSC世界大会へ！", hint: "ポスター賞＋英語読解眼を持ち、4〜5年11月に学力2000・魅力1700・精神1450以上で発表" },
+  iadr_champion: { name: "👑 WDSC世界王者", isGold: true, desc: "翌年6月WDSC世界大会で世界優勝！世界の歯学史に名を刻んだ！", hint: "JDSC受賞の翌年6月、学力3200・技術2450・魅力2650・精神2250以上でWDSC出場" },
+  all_dental_hero: { name: "🏅 オールデンタルの英雄", isGold: true, desc: "8月と3月に連続4回以上の部活合宿を経て、夏の本大会で大活躍！", hint: "8月・3月に連続4回以上部活を選び、その後の8月に再び部活を選ぶ" },
+  lab_bond: { name: "ラボの絆", isGold: false, desc: "研究室が安心できる居場所になり、ラボコマンドの体力消費が大幅軽減！", hint: "2年次以降に「研究室に通う」を4回以上実行" },
+  career_compass: { name: "キャリアの羅針盤", isGold: false, desc: "行政・歯科医師会・海外研究など多様な進路のリアルを把握！", hint: "2年次以降、魅力350以上で「部活・休養・交流」を実行" },
+  cross_border: { name: "越境する科学者", isGold: false, desc: "学外の最先端研究機関（国立研究所・他大学など）との共同研究を経験！", hint: "3年次以降、技術650以上で「研究室に通う」を5回以上実行" },
+  organizer: { name: "オーガナイザー", isGold: false, desc: "3年次部活幹部として培った統率力。全コマンドの消費体力が軽減！", hint: "3年次に魅力400以上で「部活・休養・交流」を3回以上実行" },
+  heartbreak_growth: { name: "傷心からの昇華", isGold: false, desc: "恋愛の別れを乗り越えた精神的タフネス。精神・魅力の伸びが底上げ！", hint: "2年次以降に恋人ができた後、すれ違いの別れを経験する" },
+  hypothesis_note: { name: "仮説思考ノート術", isGold: false, desc: "実験ノートの考察法を応用。講義・試験対策の伸びが1.3倍に！", hint: "ラボ通い1回以上の後、2年次以降に「講義・試験対策」を実行" },
+  retake_master: { name: "再履修の鬼", isGold: false, desc: "留年から基礎を徹底的にやり直した盤石の知識。試験・学力に強い！", hint: "留年経験後、次の学年で「講義・試験対策」を実行" },
+  vertical_network: { name: "タテのネットワーク", isGold: false, desc: "上下の学年と繋がった最強の情報網。実習・科目ポイントが伸びやすい！", hint: "留年経験後、次の学年で「実習・実技」を実行" },
+  empathy_healer: { name: "挫折を知る優しさ", isGold: false, desc: "遠回りを経験したからこそ寄り添える人間性。魅力が大きく成長！", hint: "留年経験後、精神を400以上まで回復させる" }
+};
+
+const ENDING_CATALOG = [
+  { id: "iadr_world_champion", rarity: "UR", cardCode: "CARD No.01 [UR]", badge: "👑 最高栄誉・国際歯学王者", title: "WDSC世界王者・世界の歯学を牽引するトップサイエンティスト", desc: "ポスター賞➔JDSC受賞➔翌年6月WDSC世界優勝を達成し、世界の歯学界をリードする研究者となった。", hint: "国試合格 ＋ 翌年6月WDSC世界大会で優勝" },
+  { id: "global_researcher", rarity: "SSR", cardCode: "CARD No.02 [SSR]", badge: "★ 特殊キャリア：国際研究・WHO", title: "世界を舞台に駆ける国際共同研究者・WHO専門官", desc: "海外研究機関やWHOへ渡り、世界の研究者と口腔保健プロジェクトを牽引するグローバルリーダー。", hint: "国試合格 ＋『越境する科学者』＋『キャリアの羅針盤』＋ 魅力2080・精神1900以上" },
+  { id: "pharma_innovator", rarity: "SSR", cardCode: "CARD No.03 [SSR]", badge: "★ 特殊キャリア：創薬・開発", title: "製薬・ヘルスケア企業の創薬イノベーター", desc: "歯科医師免許と「生データの眼」を武器に、新しい治療薬やオーラルケア製品の開発をリード。", hint: "国試合格 ＋『生データの眼』＋ 学力2180（理/薬/生/生化学ラボ2000）・技術2000以上" },
+  { id: "edu_innovator", rarity: "SSR", cardCode: "CARD No.04 [SSR]", badge: "★ 特殊キャリア：歯学教育改革", title: "学生の心を動かす歯科医学教育イノベーター", desc: "仮説思考ノート術と留年を乗り越えた優しさを武器に、ICTやシミュレーション教育を開発する人気教員。", hint: "国試合格 ＋『仮説思考ノート術』＋『挫折を知る優しさ』＋ 学力2000・魅力2080以上" },
+  { id: "policy_leader", rarity: "SSR", cardCode: "CARD No.05 [SSR]", badge: "★ 特殊キャリア：行政・歯科医師会", title: "歯科医療の未来を創る行政官・歯科医師会リーダー", desc: "厚労省技官や歯科医師会役員として地域医療政策を立案し、国全体の口腔の健康を守るリーダー。", hint: "国試合格 ＋『キャリアの羅針盤』＋ 学力1700・魅力1800以上（衛生ラボ1550以上）" },
+  { id: "pi_professor", rarity: "SR", cardCode: "CARD No.06 [SR]", badge: "王道基礎研究者ルート", title: "未知を拓く大学教授・研究室主宰者（PI）", desc: "大学院進学・海外留学を経て研究室を主宰し、次世代に研究の面白さを伝える指導者。", hint: "国試合格 ＋ 学力2650以上（JDSC時2280）＋『生データの眼』or『越境する科学者』＋ラボ5回" },
+  { id: "dual_career", rarity: "SR", cardCode: "CARD No.07 [SR]", badge: "ハイブリッド二刀流ルート", title: "臨床と研究を繋ぐ、二刀流の臨床・基礎歯科医", desc: "昼はチェアサイドで患者を救い、夜は社会人大学院・ラボで臨床の疑問を解明する橋渡し研究者。", hint: "国試合格 ＋ 学力1900・技術1900以上 ＋『ラボの絆』orラボ4回以上" },
+  { id: "master_clinician", rarity: "SR", cardCode: "CARD No.08 [SR]", badge: "地域医療の柱・継承者ルート", title: "科学の目と温かさを持つ、地域の名開業医・医院継承者", desc: "基礎科学の根拠（EBM）と確かな手技、温かな人間的魅力で地域から深く信頼される臨床家。", hint: "国試合格 ＋ 技術2080・魅力1600以上" },
+  { id: "standard_dentist", rarity: "R", cardCode: "CARD No.09 [R]", badge: "国家試験一発合格", title: "確かな一歩を踏み出した若き歯科医師", desc: "6年間の学びを土台に、臨床研修医として医療の世界へ第一歩を踏み出した堅実な歯科医師。", hint: "2月の歯科医師国家試験（必修80pt・基礎70pt・臨床70pt以上）に合格" },
+  { id: "ronin_challenger", rarity: "N", cardCode: "CARD No.10 [N]", badge: "次なる挑戦へ", title: "あと一歩届かなかった国家試験 — 再起のチャレンジャー", desc: "2月の国家試験は合格基準に届かなかったが、培った粘り強さを胸に翌年のリベンジ合格を誓う。", hint: "6年次2月の国家試験で基準未達になる" },
+  { id: "expelled_gameover", rarity: "C", cardCode: "CARD No.11 [C]", badge: "学則規定・放校退学", title: "進級規定により放校・退学（ゲームオーバー）", desc: "同じ学年で2度目の留年となり、学則により放校・退学となった記録。", hint: "同じ学年で2回目の留年をしてしまう" }
+];
+
+function getRank(val) {
+  const v = safeNum(val, 0);
+  if (v >= 3500) return "SS";
+  if (v >= 2600) return "S";
+  if (v >= 1800) return "A";
+  if (v >= 1200) return "B";
+  if (v >= 700) return "C";
+  if (v >= 300) return "D";
+  return "E";
+}
+
+function getPassThreshold(subjectName, year = state.year) {
+  if (year === 6 && subjectName === "必修") return 80;
+  return 70;
+}
+
+// 重要実習月イベント定義
+function getPracticeMilestone(year, termType) {
+  if (year === 1 && termType === "zenki") return { month: 6, title: "6月実習：自然科学・基礎実験レポート", target: "化学", bonus: 10, body: "化学の滴定実験と生物学の顕微鏡観察実習を正確に完遂！" };
+  if (year === 1 && termType === "kouki") return { month: 11, title: "11月実習：解剖学実習（ご献体実習）", target: "解剖学", bonus: 10, body: "神経や血管の走行を丁寧に剖出し、スケッチと口頭試問を乗り切った！" };
+  if (year === 2 && termType === "zenki") return { month: 6, title: "6月実習：病理鏡検 ＆ 細菌培養実習", target: "病理学", bonus: 10, body: "病理組織標本のスケッチと口腔常在菌の分離培養実習を見事に突破！" };
+  if (year === 2 && termType === "kouki") return { month: 11, title: "11月実習：ファントム窩洞形成 ＆ 薬理・衛生実習", target: "歯科保存学", bonus: 10, body: "マネキンでの保存修復窩洞形成と薬理・衛生実験をクリア！" };
+  if (year === 3 && termType === "zenki") return { month: 6, title: "6月実習：歯周スケーリング ＆ 歯内・補綴模型実習", target: "クラウンブリッジ", bonus: 10, body: "スケーリング・根管充填・支台歯形成の精密ステップを完遂！" };
+  if (year === 3 && termType === "kouki") return { month: 11, title: "11月実習：外科縫合・有床義歯印象 ＆ 読影実習", target: "有床義歯学", bonus: 10, body: "外科縫合・有床義歯印象採得とエックス線読影テストを突破！" };
+  if (year === 4 && termType === "zenki") return { month: 6, title: "6月実習：相互浸潤麻酔 ＆ 矯正ワイヤー屈曲実習", target: "歯科麻酔学", bonus: 10, body: "学生同士の浸潤麻酔実習と矯正ワイヤーベンディング実習をクリア！" };
+  if (year === 4 && termType === "kouki") return { month: 11, title: "11月実習：模擬患者（SP）参加型 OSCE直前演習", targetGateIdx: 1, bonus: 10, body: "模擬患者相手の医療面接と実技ステーションを全課題クリア！" };
+  if (year === 5) return { month: 10, title: "10月臨床実習：担当患者の治療計画プレゼン", targetGateIdx: 1, bonus: 10, body: "指導医のもとで担当患者の診査から治療計画立案までを完遂！" };
+  return { month: 10, title: "10月演習：総合症例検討 ＆ 必修80%突破演習", targetGateIdx: 0, bonus: 10, body: "全身疾患を持つ臨床実地問題および必修問題を総動員して突破！" };
+}
+
+let state = {};
+let selectedRootTemp = null;
+let currentDexTab = "endings";
+let highlightedSubject = null;
+
+// 科目チップタップで「上流（土台）」と「下流（応用先）」をハイライト
+function toggleSubjectHighlight(subjName) {
+  highlightedSubject = (highlightedSubject === subjName) ? null : subjName;
+  render();
+}
+
+
+const NICKNAME_KEY = "dentsuku_nickname_v25";
+
+function getSavedNickname() {
+  try {
+    const v = localStorage.getItem(NICKNAME_KEY);
+    if (v && v.trim()) return v.trim().slice(0, 12);
+  } catch (e) {}
+  return "";
+}
+
+function saveNickname(val) {
+  const cleaned = String(val || "").trim().slice(0, 12) || "デンつく";
+  try {
+    localStorage.setItem(NICKNAME_KEY, cleaned);
+  } catch (e) {}
+  return cleaned;
+}
+
+function finishGraduationToEnding() {
+  state.stats.charm = Math.min(9999, safeNum(state.stats.charm, 0) + 30);
+  state.stats.mental = Math.min(9999, safeNum(state.stats.mental, 0) + 30);
+  const nat = state.nationalExamResult || { passed: true, rows: [], condHeader: {} };
+  evaluateEnding(nat.passed, nat.rows, nat.condHeader);
+}
+
+function selectRootAndGoLab(rootId) {
+  selectedRootTemp = ROOTS.find(r => r.id === rootId) || ROOTS[0];
+  state.phase = "select_lab";
+  render();
+}
+
+function initGameWithLab(labId) {
+  const root = selectedRootTemp || ROOTS[0];
+  const lab = LABS.find(l => l.id === labId) || LABS[0];
+
+  const transferBonus = (root.id === "transfer") ? 12 : 0;
+  const baseInit1Z = Math.min(72, Math.round(54 + (safeNum(root.stats.academic, 100) - 75) * 0.06 + transferBonus));
+
+  const initStats = { ...root.stats };
+  if (lab.statBoost) {
+    for (const [k, v] of Object.entries(lab.statBoost)) {
+      initStats[k] = safeNum(initStats[k], 0) + safeNum(v, 0);
+    }
+  }
+
+  // 全21科目の状態マップを初期化（1年前期の3科目のみ履修開始）
+  const subjectsMap = {};
+  ALL_21_SUBJECTS.forEach(s => {
+    const isFirstTerm = (s.year === 1 && s.term === "zenki");
+    const isLabSubj = (lab.targetSubject === s.name);
+    subjectsMap[s.name] = {
+      ...s,
+      unlocked: isFirstTerm,
+      passed: false,
+      score: isFirstTerm ? Math.min(75, baseInit1Z + (isLabSubj ? 15 : 0)) : 0,
+      isLabSubject: isLabSubj
+    };
+  });
+
+  const nickInputEl = document.getElementById("nicknameInput");
+  const rawNick = nickInputEl ? nickInputEl.value : (state.pendingNickname || getSavedNickname());
+  const finalNickname = saveNickname(rawNick);
+
+  state = {
+    nickname: finalNickname,
+    root,
+    lab,
+    year: 1,
+    month: 4,
+    repeatCount: 0,
+    yearRepeats: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 },
+    isRepeatingCurrentYear: false,
+    justPromotedToApril: false,
+    stats: initStats,
+    skills: [],
+    subjectsMap,
+    // 高学年の進級・卒業試験3枠（4年後期CBT/OSCE、5年Post-CC PX、6年必修/基礎/臨床）
+    gateSubjects: [],
+    zenkiRetests: [],
+    koukiRetests: [],
+    historyScores: {
+      cbtOsceAvg: 70,
+      postCcPxAvg: 70
+    },
+    flags: {
+      labVisits: 0,
+      clubCount: 1,
+      clubSuspended: false,
+      consecutiveCampCount: 0,
+      allDentalHeroWon: false,
+      hasLover: false,
+      justRepeated: false,
+      extLabDone: false,
+      lecturerDone: false,
+      partyDone: false,
+      rawDataDone: false,
+      englishDone: false,
+      posterPresented: false,
+      posterAwarded: false,
+      lastPosterAwardYear: 0,
+      jadrChallenged: false,
+      jadrWonYear: 0,
+      iadrChallenged: false,
+      iadrWon: false,
+      noteDone: false,
+      clubOfficerDone: false
+    },
+    phase: "opening",
+    lastEvent: null,
+    lastScene: "campus",
+    lastDeltas: {},
+    lastSubjDeltas: [],
+    lastLuck: null,
+    newlyAwakened: null,
+    examReport: null
+  };
+
+  highlightedSubject = null;
+  render();
+}
+
+// ★ 現在の月における「集中学習対象科目」を返す関数
+// ご提案通り：
+// 1〜4年前期：4-7月は前期3科目集中、8月は履修済全科目、9-12月は後期3科目集中、1-3月は履修済全科目
+// 4年後期(9-12月)：共用試験3枠集中、4年1-3月：履修済全21科目＋共用試験3枠
+// 5年次・6年次：高学年の進級・卒業試験3枠集中（＋6年次は忘却ケア対象）
+function getActiveTargetInfo() {
+  const y = state.year;
+  const m = state.month;
+
+  if (y <= 3 || (y === 4 && m <= 8)) {
+    if (m >= 4 && m <= 7) {
+      const names = ALL_21_SUBJECTS.filter(s => s.year === y && s.term === "zenki").map(s => s.name);
+      return { mode: "focus_21", label: `${y}年前期3科目集中`, names, useGate: false };
+    }
+    if (m === 8) {
+      const names = ALL_21_SUBJECTS.filter(s => state.subjectsMap[s.name].unlocked).map(s => s.name);
+      return { mode: "all_unlocked_21", label: "夏休み：履修済 全科目対象", names, useGate: false };
+    }
+    if (m >= 9 && m <= 12) {
+      const names = ALL_21_SUBJECTS.filter(s => s.year === y && s.term === "kouki").map(s => s.name);
+      return { mode: "focus_21", label: `${y}年後期3科目集中`, names, useGate: false };
+    }
+    // 1〜3月：履修済みの全科目が対象
+    const names = ALL_21_SUBJECTS.filter(s => state.subjectsMap[s.name].unlocked).map(s => s.name);
+    return { mode: "all_unlocked_21", label: "冬春休み：履修済 全科目対象", names, useGate: false };
+  }
+
+  if (y === 4 && (m >= 9 || m <= 3)) {
+    if (m >= 9 && m <= 12) {
+      return { mode: "gate_only", label: "4年後期：共用試験3科目集中", names: [], useGate: true };
+    }
+    // 4年1〜3月：全21科目＋共用試験3枠
+    const names = ALL_21_SUBJECTS.map(s => s.name);
+    return { mode: "gate_and_all21", label: "4年学年末：全21科目＋共用試験復習", names, useGate: true };
+  }
+
+  if (y === 5) {
+    return { mode: "gate_only", label: "5年次：臨床実習・Post-CC PX", names: [], useGate: true };
+  }
+
+  return { mode: "gate_only", label: "6年次：必修80pt・基礎・臨床", names: [], useGate: true };
+}
+
+// ★ 新学期科目解放 ＋ 9系統フェア連鎖ボーナスの計算
+function unlockTermSubjectsWithSynergy(year, term, baseInit) {
+  const targets = ALL_21_SUBJECTS.filter(s => s.year === year && s.term === term);
+  const synergyLogs = [];
+
+  targets.forEach(t => {
+    const subj = state.subjectsMap[t.name];
+    const ups = getUpstreamSubjects(t.name);
+    let synBonus = 0;
+    ups.forEach(uName => {
+      const uScore = safeNum(state.subjectsMap[uName].score, 0);
+      if (uScore >= 85) synBonus += 6;
+      else if (uScore >= 70) synBonus += 3;
+    });
+    synBonus = Math.min(15, synBonus);
+    const labBonus = subj.isLabSubject ? 15 : 0;
+    const finalInit = Math.min(76, Math.max(26, baseInit + synBonus + labBonus));
+
+    subj.unlocked = true;
+    subj.score = Math.max(subj.score, finalInit);
+    if (synBonus > 0) {
+      synergyLogs.push(`${t.short}(連鎖+${synBonus})`);
+    }
+  });
+
+  return synergyLogs;
+}
+
+// ★ 全学年忘却曲線ロジック
+// ・1〜5年次：履修済みの全21科目は、当月の集中学習対象から外れていると緩やかに忘却（-1pt/月、単位認定済なら最低65ptで下止まり）
+// ・6年次：膨大な範囲のため、演習以外では忘却（-1〜-4pt）が発生し、80pt/70ptを割り込むリスクあり
+function applyForgettingCurve(studied21Names, gateDecay) {
+  const forgetDeltas = [];
+
+  // 1. 全21科目の忘却（今月学習対象外だった履修済み科目は確実に忘却減衰。高得点ほど速く落ちる）
+  ALL_21_SUBJECTS.forEach(s => {
+    const obj = state.subjectsMap[s.name];
+    if (!obj || !obj.unlocked) return;
+    if (studied21Names.includes(s.name)) return;
+
+    const floor = obj.passed ? 45 : 25;
+    let drop = 1;
+    if (state.year === 6) {
+      drop = obj.score >= 85 ? 4 : obj.score >= 70 ? 3 : 2;
+    } else {
+      drop = obj.score >= 85 ? 3 : obj.score >= 72 ? 2 : 1;
+    }
+    if (obj.score > floor) {
+      const before = obj.score;
+      obj.score = Math.max(floor, before - drop);
+      if (obj.score !== before) {
+        forgetDeltas.push({ name: obj.short, diff: obj.score - before });
+      }
+    }
+  });
+
+  // 2. 高学年の進級・卒業試験3枠（4年後期・5年次・6年次）の忘却
+  if (gateDecay < 0 && Array.isArray(state.gateSubjects)) {
+    state.gateSubjects.forEach(g => {
+      const before = safeNum(g.score, 50);
+      const after = Math.max(20, before + gateDecay);
+      if (after !== before) {
+        g.score = after;
+        forgetDeltas.push({ name: g.name, diff: after - before });
+      }
+    });
+  }
+
+  return forgetDeltas;
+}
+
+function getStaminaCost(cmd) {
+  let cost = 0;
+  if (cmd === "study") cost = 12;
+  if (cmd === "lab") cost = 13;
+  if (cmd === "summer_lab") cost = 15;
+  if (cmd === "practice") cost = 13;
+  if (cmd === "retest_study") cost = 12;
+
+  if (cost > 0) {
+    if (state.skills.includes("organizer")) cost = Math.round(cost * 0.78);
+    if ((cmd === "lab" || cmd === "summer_lab") && state.skills.includes("lab_bond")) {
+      cost = Math.round(cost * 0.72);
+    }
+  }
+  return cost;
+}
+
+function getCondition() {
+  const stam = safeNum(state.stats.stamina, 50);
+  const maxStam = Math.max(1, safeNum(state.stats.maxStamina, 100));
+  const ratio = stam / maxStam;
+
+  if (ratio < 0.30) return { level: "danger", label: "⚠️限界(赤)", efficiency: 0.45, failChance: 0.40, msg: "体力30%未満（赤）！試験・国試で得点力が激減します！" };
+  if (ratio < 0.55) return { level: "warn", label: "💧疲労(黄)", efficiency: 0.80, failChance: 0.12, msg: "疲れが溜まっています（黄）。試験前に55%以上（緑）へ回復を！" };
+  return { level: "good", label: "✨好調(緑)", efficiency: 1.0, failChance: 0.0, msg: "" };
+}
+
+function rollRandomFactor() {
+  const r = Math.random();
+  if (r < 0.18) return { mult: 1.25 + Math.random() * 0.15, tier: "great", label: "🔥 大成功！集中力が冴え渡った！" };
+  if (r > 0.85) return { mult: 0.75 + Math.random() * 0.13, tier: "low", label: "💦 少し空回り…思うように進まなかった" };
+  return { mult: 0.92 + Math.random() * 0.20, tier: "normal", label: "✨ 順調にトレーニングを進めた" };
+}
+
+function applyStatChanges(changes, efficiency = 1.0, randMult = 1.0) {
+  const deltas = {};
+  const validStatKeys = ["academic", "skill", "mental", "charm"];
+
+  for (const [key, rawVal] of Object.entries(changes || {})) {
+    if (!validStatKeys.includes(key)) continue;
+    const val = safeNum(rawVal, 0);
+    if (val === 0) continue;
+
+    let modified = val;
+    if (val > 0) {
+      const growthRate = safeNum(state.root && state.root.growth && state.root.growth[key], 1.0);
+      const jitter = 0.88 + Math.random() * 0.24;
+      modified = Math.round(val * growthRate * safeNum(efficiency, 1.0) * safeNum(randMult, 1.0) * jitter);
+      if (key === "academic" && state.skills.includes("retake_master")) modified = Math.round(modified * 1.15);
+      if ((key === "mental" || key === "charm") && state.skills.includes("heartbreak_growth")) modified = Math.round(modified * 1.15);
+      if (key === "charm" && state.skills.includes("empathy_healer")) modified = Math.round(modified * 1.2);
+    } else if (val < 0) {
+      modified = Math.round(val * (0.85 + Math.random() * 0.30));
+    }
+
+    const before = safeNum(state.stats[key], 0);
+    const after = Math.max(0, Math.min(9999, before + safeNum(modified, 0)));
+    state.stats[key] = after;
+    deltas[key] = after - before;
+  }
+
+  if (safeNum(changes && changes.maxStamina, 0) !== 0) {
+    const beforeMax = safeNum(state.stats.maxStamina, 100);
+    const afterMax = Math.max(50, Math.min(250, beforeMax + safeNum(changes.maxStamina, 0)));
+    state.stats.maxStamina = afterMax;
+    if (afterMax !== beforeMax) deltas.maxStamina = afterMax - beforeMax;
+  }
+
+  if (safeNum(changes && changes.stamina, 0) !== 0) {
+    const stamJitter = Math.round(safeNum(changes.stamina, 0) * (0.9 + Math.random() * 0.2));
+    const beforeStam = safeNum(state.stats.stamina, 0);
+    const maxStam = safeNum(state.stats.maxStamina, 100);
+    const afterStam = Math.max(0, Math.min(maxStam, beforeStam + stamJitter));
+    state.stats.stamina = afterStam;
+    deltas.stamina = afterStam - beforeStam;
+  }
+
+  return deltas;
+}
+
+function unlockSkill(skillId) {
+  if (!state.skills.includes(skillId)) {
+    state.skills.push(skillId);
+    state.newlyAwakened = DYNAMIC_SKILLS[skillId];
+    saveDexSkill(skillId);
+  }
+}
+
+function getMonthMode() {
+  const y = state.year;
+  const m = state.month;
+
+  if (m === 7) return y <= 4 ? "exam_zenki" : "daily";
+  if (m === 8) {
+    if (y === 6) return "daily";
+    if (state.zenkiRetests.length > 0) return "summer_locked";
+    if (state.isRepeatingCurrentYear) return "summer_repeat_restricted";
+    return "summer_free";
+  }
+  if (m === 12) return "exam_kouki";
+  if (m === 1) {
+    if (y <= 4 && state.zenkiRetests.length > 0) return "retest_zenki";
+    if (y === 6 && state.koukiRetests.length > 0) return "retest_grad";
+    return "daily";
+  }
+  if (m === 2) {
+    if (y === 6) return "national_exam";
+    if (y <= 5 && state.koukiRetests.length > 0) return "retest_kouki";
+    return "daily";
+  }
+  if (m === 3 && y === 6) {
+    return "graduation_ceremony";
+  }
+  return "daily";
+}
+
+// ==========================================
+// 日常＋マイナスイベント生成（5つのマイナスイベント追加済み）
+// ==========================================
+function pickRandomItem(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function generateDailyFlavorEvent(cmd, y, m, labName, labId) {
+  if (cmd === "study") {
+    if (y === 6 && Math.random() < 0.24) {
+      return {
+        isMinus: true,
+        title: "😰 6年次：国試のプレッシャーにひどく悩む",
+        body: "膨大な出題範囲と「絶対に落ちられない」という重圧に押しつぶされそうになり、夜も眠れず不安に襲われた……。休養や仲間との対話でのメンタルケアも大切だ。",
+        speaker: "心の声",
+        dialogue: "「やってもやっても範囲が終わらない……本番で実力を出し切れるだろうか……」",
+        bonusStat: { mental: -22, stamina: -5 }
+      };
+    }
+    return pickRandomItem([
+      {
+        title: "薬理・生理の作用機序マップ作り",
+        body: "受容体と自律神経、薬物の作用点を一枚の白紙にマッピング！バラバラだった暗記事項が論理的に繋がった。",
+        speaker: "同級生",
+        dialogue: "「その自律神経のまとめ図、写真撮らせてくれない！？」",
+        bonusStat: { academic: 6 }
+      },
+      {
+        title: "図書館の閉館時間まで集中特訓",
+        body: "静まり返った図書館の自習スペースで過去問演習に没頭。隣の席の友人と問題を出し合って乗り切った。",
+        speaker: "図書館仲間の同期",
+        dialogue: "「あと30分だけ頑張ってから一緒に帰ろうぜ！」",
+        bonusStat: { mental: 6 }
+      },
+      {
+        title: "過去問の『なぜ誤答なのか』徹底分析",
+        body: "4つの誤答選択肢が「どこをどう変えれば正解になるのか」を1問ずつ潰し、盤石の理解を築いた。",
+        speaker: "同級生",
+        dialogue: "「そこまで深掘りしてたら、ひっかけ問題が出ても余裕だな！」",
+        bonusStat: { academic: 8 }
+      }
+    ]);
+  }
+
+  if (cmd === "lab" || cmd === "summer_lab") {
+    const animalLabs = new Set(["physiology", "pharmacology", "biochemistry", "anatomy", "pathology", "microbiology"]);
+    if (animalLabs.has(labId) && Math.random() < 0.22) {
+      return {
+        isMinus: true,
+        title: `🐭 ${labName}：実験動物に指を噛まれるハプニング！`,
+        body: "動物実験の保定（ハンドリング）が少し甘くなり、実験動物に指をガブリと噛まれてしまった！すぐに消毒・処置を行い、動物の扱いの難しさと命への敬意を痛感した。",
+        speaker: `${labName}の先輩`,
+        dialogue: "「大丈夫か！？ 動物も緊張しているから、保定は焦らず優しく確実にな！」",
+        bonusStat: { stamina: -8, mental: -10, skill: 3 }
+      };
+    }
+    return pickRandomItem([
+      {
+        title: `${labName}：マイクロピペット精度チャレンジ`,
+        body: `${labName}で0.5μL〜10μLのマイクロピペット分注トレーニング！電子天秤で誤差を測りながら指先の繊細なコントロールを磨いた。`,
+        speaker: `${labName}の大学院生`,
+        dialogue: "「バラつきがほとんどないね！臨床の精密操作にも絶対活きるよ」",
+        bonusStat: { skill: 8 }
+      },
+      {
+        title: `${labName}：実験の待ち時間の進路＆研究談義`,
+        body: "泳動やインキュベーションの待ち時間に助教の先生とコーヒーを飲みながらトーク。「なぜこのテーマを選んだのか」という熱い話を聞いた。",
+        speaker: `${labName}の助教`,
+        dialogue: "「世界でまだ誰も知らないデータを最初に見た瞬間のワクワク感は、研究だけの特権だよ」",
+        bonusStat: { mental: 10 }
+      },
+      {
+        title: `${labName}：海外ゲスト研究者とのランチ交流`,
+        body: "ラボを訪れていた海外の共同研究者・留学生と一緒にランチ！英語で研究や文化について語り合い、国際感覚が広がった。",
+        speaker: "海外からのゲスト研究者",
+        dialogue: "「Your research idea is very interesting! Keep it up!」",
+        bonusStat: { charm: 10, academic: 5 }
+      }
+    ]);
+  }
+
+  if (cmd === "practice") {
+    if (y === 6) {
+      if (Math.random() < 0.22) {
+        return {
+          isMinus: true,
+          title: "😰 6年次：模試判定と国試プレッシャーに悩む",
+          body: "周囲の同級生と模試の点数を比べてしまい、強い焦りとプレッシャーに苛まれた……。深呼吸して自分のペースを取り戻そう。",
+          speaker: "心の声",
+          dialogue: "「周りがみんな賢く見える……でも焦っても仕方ない、一つずつ潰そう」",
+          bonusStat: { mental: -20 }
+        };
+      }
+      return pickRandomItem([
+        {
+          title: "6年次：必修80%絶対突破・朝活グループ演習",
+          body: "絶対に落とせない必修問題の対策として、同期と朝早く集まって毎日20問ずつ演習！ケアレスミスを防ぐ指差し確認を身につけた。",
+          speaker: "国試対策班の同期",
+          dialogue: "「必修は問題文の読み落としを防ぐ冷静さが命だな！」",
+          bonusStat: { academic: 8, mental: 6 }
+        },
+        {
+          title: "6年次：全身疾患と歯科治療の統合症例演習",
+          body: "抗血栓薬や骨吸収抑制薬を服用中の患者さんに対する抜歯・外科処置の判断など、基礎と臨床を横断する症例問題を徹底攻略した。",
+          speaker: "指導教員",
+          dialogue: "「低学年の基礎医学が、最後の臨床実地問題でしっかり繋がってきたね！」",
+          bonusStat: { academic: 10 }
+        }
+      ]);
+    }
+
+    if (y === 5) {
+      if (Math.random() < 0.25) {
+        return {
+          isMinus: true,
+          title: "🧪 臨床実習：セメントを上手く練れず指導医に注意される",
+          body: "補綴物の合着（セット）の場面で、セメントの練和が硬すぎ（硬化が早すぎ）てしまい、指導医から「練和スピードと粉液比をもっと練習しなさい！」と厳しく注意された……。",
+          speaker: "臨床実習の指導医",
+          dialogue: "「本番のチェアサイドは時間との勝負だ。昼休みに練和板で感覚を掴んでおきなさい！」",
+          bonusStat: { mental: -12, skill: -5 }
+        };
+      }
+      return pickRandomItem([
+        {
+          title: "臨床実習：初めての印象採得（アルジネート練和）",
+          body: "気泡が入らないよう滑らかに練和し、患者さんのお口へトレーを挿入！嘔吐反射に配慮した声かけも成功し、綺麗な歯列模型が採れた。",
+          speaker: "担当患者さん",
+          dialogue: "「学生さん、すごく丁寧で全然苦しくなかったですよ。ありがとうね！」",
+          bonusStat: { skill: 10, charm: 8 }
+        },
+        {
+          title: "臨床実習：バキューム操作と視野確保のチーム連携",
+          body: "指導医の先生の手技の先を読み、的確な位置でバキュームと排唾管を操作！スムーズな治療進行に貢献した。",
+          speaker: "臨床実習の指導医",
+          dialogue: "「今のバキュームの角度、完璧だったよ！すごくやりやすかった」",
+          bonusStat: { skill: 12 }
+        }
+      ]);
+    }
+
+    // 1〜4年次基礎実習：カービング苦手イベント
+    if (y <= 3 && Math.random() < 0.25) {
+      return {
+        isMinus: true,
+        title: "🦷 基礎実習：カービング（歯型彫刻）がどうしても苦手…",
+        body: "石膏棒から大臼歯の咬合面を削り出すカービング実習で、削りすぎてツルツルの『キノコ』のような形になってしまい再提出に……。",
+        speaker: "隣の席の同級生",
+        dialogue: "「あちゃー、咬頭を削りすぎたな！次はノギスで測りながら少しずつ削ろうぜ！」",
+        bonusStat: { skill: -8, mental: -8 }
+      };
+    }
+
+    return pickRandomItem([
+      {
+        title: "実習室：デンタルミラー越しの間接視トレーニング",
+        body: "直視できない上顎大臼歯の遠心面を、デンタルミラーの鏡像だけで正確に削る反復練習！徐々に指先が慣れてきた。",
+        speaker: "実習担当の先生",
+        dialogue: "「ミラーが曇らないようにエアーの当て方も意識すると、さらに精度が上がるよ！」",
+        bonusStat: { skill: 10 }
+      },
+      {
+        title: "実習室：抜去歯牙を使った根管拡大・充填演習",
+        body: "天然の抜去歯牙を使い、根管を拡大してガッタパーチャで緊密に充填！エックス線撮影で根尖まで綺麗に詰まっているのを確認した。",
+        speaker: "隣の席の同級生",
+        dialogue: "「レントゲンめっちゃ綺麗に根尖まで入ってるじゃん！」",
+        bonusStat: { skill: 9, academic: 4 }
+      }
+    ]);
+  }
+
+  // social（部活・休養・交流）
+  if (!state.flags.clubSuspended && Math.random() < 0.20) {
+    return {
+      isMinus: true,
+      title: "🩹 部活でケガ（足首の捻挫＆突き指）！",
+      body: "練習中の接触で足首を捻挫し、さらに指まで突き指してしまった！休養のつもりが逆に体力を消耗し、指の違和感で手技にも少し影響が出た……。",
+      speaker: "部活のマネージャー",
+      dialogue: "「すぐにアイシングしよう！指は実習でも使うから無理しないでね！」",
+      bonusStat: { stamina: -28, skill: -6 }
+    };
+  }
+
+  return pickRandomItem([
+    {
+      title: "OB・OGの先輩歯科医師が練習に激励訪問！",
+      body: "練習後に開業医として活躍するOBの先輩が差し入れを持って登場！臨床のやりがいや学生時代にやっておくべきことなど、リアルな体験談を聞いた。",
+      speaker: "OBの先輩歯科医師",
+      dialogue: "「今のうちに仲間と全力で汗を流しておけよ！その繋がりが将来一番の財産になるからな」",
+      bonusStat: { mental: 10, charm: 8 }
+    },
+    {
+      title: "部活の縦の繋がり！試験対策＆過去問情報交換会",
+      body: "練習後のミーティングルームで、上の学年の先輩から「この科目のここは絶対に出る」という実践的なアドバイスとレジュメをもらった。",
+      speaker: "部活の先輩",
+      dialogue: "「俺が去年まとめたレジュメのデータも共有してやるから頑張れよ！」",
+      bonusStat: { academic: 8, mental: 8 }
+    },
+    {
+      title: "休日の天然温泉＆完全デジタルデトックス",
+      body: "教科書もスマホも部屋に置いて、近くの温泉でゆっくり湯船に浸かった！心身の疲れがほぐれ、頭がスッキリ冴え渡った。",
+      speaker: "心の声",
+      dialogue: "「やっぱり思い切って休む日を作ると、次の日からの集中力が全然違うな！」",
+      bonusStat: { mental: 14 }
+    }
+  ]);
+}
+
+function executeCommand(cmd) {
+  state.newlyAwakened = null;
+
+  const y = state.year;
+  const m = state.month;
+  const termType = (y <= 4) ? (m >= 4 && m <= 8 ? "zenki" : "kouki") : (y === 5 ? "year5" : "year6");
+  const milestone = getPracticeMilestone(y, termType);
+
+  const cond = getCondition();
+  const cost = getStaminaCost(cmd);
+  const luck = rollRandomFactor();
+  state.lastLuck = luck;
+
+  const targetInfo = getActiveTargetInfo();
+  const isLabCmd = (cmd === "lab" || cmd === "summer_lab");
+
+  // 高学年の進級・卒業試験3枠の忘却減衰値（4年後期・5年次・6年次）
+  let gateDecay = 0;
+  if (y === 6) {
+    if (cmd === "practice") gateDecay = 0;
+    else if (cmd === "study") gateDecay = -1;
+    else if (cmd === "lab") gateDecay = -3;
+    else if (cmd === "social") gateDecay = -4;
+  } else if ((y === 4 && m >= 9) || y === 5) {
+    if (cmd === "social") gateDecay = -2;
+    else if (cmd === "lab" || cmd === "summer_lab") gateDecay = -1;
+  }
+
+  // 8月・3月連続合宿カウント
+  const isCampMonth = (m === 8 || m === 3);
+  if (cmd === "social" && !state.flags.clubSuspended && isCampMonth) {
+    state.flags.consecutiveCampCount = safeNum(state.flags.consecutiveCampCount, 0) + 1;
+  } else if (isCampMonth && (cmd !== "social" || state.flags.clubSuspended)) {
+    state.flags.consecutiveCampCount = 0;
+  }
+
+  // 体力不足ダウン判定
+  if (cmd !== "social" && cmd !== "summer_locked" && cmd !== "retest_study" && safeNum(state.stats.stamina, 0) < cost) {
+    state.lastLuck = null;
+    state.lastScene = "down";
+    state.lastDeltas = applyStatChanges({
+      stamina: Math.round(safeNum(state.stats.maxStamina, 100) * 0.45),
+      mental: -12
+    }, 1.0, 1.0);
+    const forgets = applyForgettingCurve([], gateDecay);
+    state.lastSubjDeltas = forgets;
+    state.lastEvent = {
+      category: "🚑 体調不良・ダウン発生！",
+      isMinus: true,
+      title: "無理がたたってダウン……1ヶ月寝込んでしまった！",
+      body: "体力が尽きた状態で無理をしたため、高熱を出して寝込んでしまった……今月の学習・実習はすべて欠席となり、忘却も進んでしまった。",
+      speaker: "同級生からのLINE",
+      dialogue: "「大丈夫か！？ レジュメは取っておくから、今はしっかり休めよ！」"
+    };
+    state.phase = "result";
+    render();
+    return;
+  }
+
+  let statChanges = {};
+  let baseSubjGain = 0;
+  let gateGains = [0, 0, 0];
+  let eventObj = null;
+  let sceneType = (y === 5) ? "practice_clinical" : getSeasonSceneKey(m);
+
+  // ① 講義・対策（6年次は基礎系重点・学力UP・関門わずかに減衰）
+  if (cmd === "study") {
+    statChanges = { academic: (y === 6 ? 44 : 36), skill: (y === 5 ? 6 : y === 6 ? 0 : 4), stamina: -cost, mental: (y === 6 ? 12 : 4) };
+    baseSubjGain = (targetInfo.mode === "all_unlocked_21" || targetInfo.mode === "gate_and_all21") ? 6 : 13;
+    if (targetInfo.useGate) {
+      gateGains = (y === 6) ? [10, 18, 10] : [13, 13, 13];
+    }
+
+    if (!state.flags.noteDone && state.flags.labVisits >= 1 && y >= 2 && Math.random() < 0.65) {
+      state.flags.noteDone = true;
+      statChanges.academic += 28;
+      statChanges.mental += 12;
+      baseSubjGain += 4;
+      gateGains = gateGains.map(v => v + 4);
+      unlockSkill("hypothesis_note");
+      eventObj = {
+        category: "動的能力開花イベント",
+        isDynamic: true,
+        title: "実験ノートと講義ノートの融合！",
+        body: "研究室で書いている「実験ノート（目的→方法→生データ→考察）」の書き方を講義ノートに応用！丸暗記ではなくメカニズムがストーリーとして頭に入ってきた！",
+        speaker: "心の声",
+        dialogue: "「仮説検証型で整理すると、知識が一本の線で繋がるぞ！」"
+      };
+    } else if (state.flags.justRepeated && !state.skills.includes("retake_master")) {
+      statChanges.academic += 30;
+      statChanges.mental += 14;
+      baseSubjGain += 4;
+      gateGains = gateGains.map(v => v + 4);
+      unlockSkill("retake_master");
+      eventObj = {
+        category: "留年逆転・動的能力開花",
+        isDynamic: true,
+        title: "再履修の鬼〜基礎の盤石化〜",
+        body: "昨年の悔しさをバネに教科書と過去問を徹底分析！一度つまずいたからこそ試験の急所が手に取るように分かる！",
+        speaker: "後輩（現・同級生）",
+        dialogue: "「先輩のノート、どの参考書よりも分かりやすいです！」"
+      };
+    }
+  }
+  // ② 研究室（ラボ）に通う
+  else if (isLabCmd) {
+    const isSummer = (cmd === "summer_lab");
+    state.flags.labVisits++;
+    statChanges = isSummer
+      ? { academic: 42, skill: 44 + (y === 5 ? 6 : 0), stamina: -cost, mental: 30, charm: 22 }
+      : { academic: 26, skill: (y === 6 ? 0 : 30 + (y === 5 ? 6 : 0)), stamina: -cost, mental: 18, charm: 12 };
+    baseSubjGain = isSummer ? 5 : 4;
+    if (targetInfo.useGate) {
+      gateGains = isSummer ? [8, 8, 8] : (y === 6 ? [6, 6, 6] : [6, 6, 6]);
+    }
+
+    if (!state.isRepeatingCurrentYear) {
+      if (m === 6 && y >= 4 && (state.flags.jadrWonYear > 0 || state.flags.posterAwarded)) {
+        state.flags.iadrChallenged = true;
+        sceneType = "conference";
+        const canWinWDSC = (safeNum(state.stats.academic, 0) >= 3200 && safeNum(state.stats.skill, 0) >= 2450 && safeNum(state.stats.charm, 0) >= 2650 && safeNum(state.stats.mental, 0) >= 2250);
+        if (canWinWDSC) {
+          state.flags.iadrWon = true;
+          statChanges.academic += 150; statChanges.skill += 120; statChanges.mental += 150; statChanges.charm += 150;
+          unlockSkill("iadr_champion");
+          eventObj = { category: "👑 6月特別イベント：WDSC世界大会 優勝！！", isDynamic: true, isWorld: true, title: "世界の頂点へ！WDSC（世界歯科学術会議）世界優勝！！", body: `6月のWDSC世界大会の本選に挑戦！世界中の精鋭を抑え、見事【WDSC世界優勝】の栄冠を勝ち取った！！`, speaker: `${state.lab.name} 指導教授`, dialogue: "「やったな！！日本の歯学の誇りだ！正真正銘の世界チャンピオンだ！！」" };
+        } else {
+          statChanges.academic += 60; statChanges.mental += 55; statChanges.charm += 60;
+          eventObj = { category: "🌍 6月特別イベント：WDSC世界大会 出場（何度でも挑戦可能）", isDynamic: true, title: "WDSC世界大会の檜舞台で堂々発表！", body: "WDSC世界大会に出場！世界の頂点の壁は厚く優勝には届かなかったが、何度でも挑戦できる舞台でさらに磨きをかけよう。", speaker: `${state.lab.name} 指導教授`, dialogue: "「世界のトップレベルの議論を肌で感じたね！また次の機会にも挑もう！」" };
+        }
+      } else if (m === 11 && y >= 3 && state.flags.posterAwarded && state.skills.includes("english_abstract") && safeNum(state.stats.academic, 0) >= 1150 && safeNum(state.stats.charm, 0) >= 850) {
+        state.flags.jadrChallenged = true;
+        sceneType = "conference";
+        const canWinJDSC = (safeNum(state.stats.academic, 0) >= 1550 && safeNum(state.stats.charm, 0) >= 1250 && safeNum(state.stats.mental, 0) >= 1100);
+        if (canWinJDSC) {
+          state.flags.jadrWonYear = y;
+          statChanges.academic += 85; statChanges.skill += 65; statChanges.mental += 80; statChanges.charm += 85;
+          unlockSkill("jadr_winner");
+          eventObj = { category: "🇯🇵 11月特別イベント：JDSC優秀発表賞！", isDynamic: true, isWorld: true, title: "JDSC（日本歯科学術会議）優秀発表賞 受賞！WDSC世界大会へ！！", body: "11月のJDSC学術大会で英語発表と質疑応答を制し【JDSC優秀発表賞】を受賞！6月のWDSC世界大会への挑戦権を得た！", speaker: `${state.lab.name} 指導教授`, dialogue: "「おめでとう！！6月のWDSC世界大会へ挑戦だ！」" };
+        } else {
+          statChanges.academic += 45; statChanges.mental += 45; statChanges.charm += 45;
+          eventObj = { category: "🇯🇵 11月特別イベント：JDSC出場（何度でも挑戦可能）", isDynamic: true, title: "JDSC学術大会で英語発表に挑戦！", body: "英語での口頭発表をやり遂げた！JDSCは何回でも挑戦できるので、力を蓄えて再チャレンジしよう。", speaker: `${state.lab.name} 指導教授`, dialogue: "「英語での発表、よく頑張ったね！次も挑戦しよう！」" };
+        }
+      } else if (isSummer && y >= 3 && state.flags.labVisits >= 3) {
+        state.flags.posterPresented = true;
+        sceneType = "conference";
+        const acad = safeNum(state.stats.academic, 0), skVal = safeNum(state.stats.skill, 0);
+        const isConsecutiveYear = (safeNum(state.flags.lastPosterAwardYear, 0) > 0 && y === safeNum(state.flags.lastPosterAwardYear, 0) + 1);
+        const canWinPoster = !isConsecutiveYear && ((acad >= 950 && skVal >= 900) || (state.skills.includes("raw_data_eye") && acad >= 850 && skVal >= 800));
+        if (canWinPoster) {
+          state.flags.posterAwarded = true;
+          state.flags.lastPosterAwardYear = y;
+          statChanges.academic += 55; statChanges.skill += 45; statChanges.mental += 55; statChanges.charm += 60;
+          unlockSkill("poster_award");
+          eventObj = { category: "🏆 夏休み特別イベント：日本口腔基礎科学会 優秀ポスター賞！", isDynamic: true, isWorld: true, title: "日本口腔基礎科学会 学術大会 — 優秀ポスター賞 受賞！！", body: "学部生ポスター発表で鋭い質問にも的確に回答し、見事【優秀ポスター賞】を受賞！11月のJDSCへの挑戦資格を得た！（※ポスター賞は二期連続受賞なし）", speaker: `${state.lab.name} 指導教授`, dialogue: "「素晴らしい発表だった！次は11月のJDSCを目指そう！」" };
+        } else if (isConsecutiveYear) {
+          statChanges.academic += 36; statChanges.mental += 35; statChanges.charm += 38;
+          eventObj = { category: "🎤 夏休み特別イベント：日本口腔基礎科学会 学会発表（二期連続受賞なし）", isDynamic: true, title: "日本口腔基礎科学会でポスター発表！今年は連覇ならず", body: "昨年に優秀ポスター賞を受賞しているため、今年は二期連続受賞の対象外！それでも堂々とした発表で大きな手応えを掴んだ（再来年以降に再び受賞を狙える）。", speaker: `${state.lab.name} 指導教授`, dialogue: "「連覇は規定で対象外だが、いい発表だったね！また再来年以降に狙おう！」" };
+        } else {
+          statChanges.academic += 32; statChanges.mental += 35; statChanges.charm += 36;
+          eventObj = { category: "🎤 夏休み特別イベント：日本口腔基礎科学会 学会発表（何度でも挑戦可能）", isDynamic: true, title: "日本口腔基礎科学会でポスター発表に挑戦！", body: "ポスター発表に挑戦！受賞には届かなかったが、3年次以降なら何度でも発表にチャレンジできる。", speaker: "他大学の歯学生", dialogue: "「面白いデータですね！また学会でお会いしましょう！」" };
+        }
+      } else if (!state.flags.rawDataDone && state.flags.labVisits >= 2 && safeNum(state.stats.academic, 0) >= 300) {
+        state.flags.rawDataDone = true;
+        statChanges.academic += 36; statChanges.mental += 32; baseSubjGain += 4;
+        unlockSkill("raw_data_eye");
+        eventObj = { category: "動的能力開花イベント", isDynamic: true, title: "生データ（Raw Data）が語るもう一つの真実", body: "綺麗なグラフにならなかった『生データ』の立ち上がりのズレから、新しい現象のヒントを見出した！", speaker: `${state.lab.name} 指導教授`, dialogue: "「この反応のズレこそ、新しい現象が起きている証拠かもしれないよ」" };
+      } else if (!state.flags.englishDone && state.flags.labVisits >= 3 && y >= 2) {
+        state.flags.englishDone = true;
+        statChanges.academic += 32; statChanges.mental += 20; statChanges.charm += 28;
+        unlockSkill("english_abstract");
+        eventObj = { category: "動的能力開花イベント", isDynamic: true, title: "英語論文抄読会でのブレイクスルー！", body: "海外トップジャーナル論文の図表ロジックを読み解き、英語論文をスッと理解できる読解眼が身についた！", speaker: `${state.lab.name} 指導教授`, dialogue: "「これで11月のJDSCやWDSC世界大会にも挑戦できるよ！」" };
+      } else if (!state.flags.partyDone && state.flags.labVisits >= 4 && y >= 2) {
+        state.flags.partyDone = true;
+        statChanges.mental += 50; statChanges.stamina += 35; statChanges.charm += 32;
+        unlockSkill("lab_bond");
+        eventObj = { category: "動的能力開花イベント", isDynamic: true, title: "白衣を脱いだ夜〜研究室パーティの意外な素顔〜", body: "打ち上げパーティで教授や先生方の家族想いの一面に触れ、研究室が安心できる居場所になった！", speaker: "心の声", dialogue: "「こんな温かい大人たちの下でなら、大学院も楽しそうだ！」" };
+      } else if (!state.flags.extLabDone && state.flags.labVisits >= 5 && y >= 3 && safeNum(state.stats.skill, 0) >= 650) {
+        state.flags.extLabDone = true;
+        statChanges.academic += 42; statChanges.skill += 38; statChanges.mental += 30; statChanges.charm += 38;
+        unlockSkill("cross_border");
+        eventObj = { category: "動的能力開花イベント", isDynamic: true, title: "大学を飛び出せ！学外研究機関との共同研究プロジェクトへ", body: "教授の共同研究に同行し、学外の最先端研究機関（国立研究所・他大学の異分野ラボ）へ出張！異分野のプロと議論を交わした。", speaker: "共同研究先の研究者", dialogue: "「歯学からのアプローチ、すごく面白いよ！一緒に進めよう」" };
+      }
+    }
+  }
+  // ③ 実習・実技トレーニング（6年次は国試演習：必修80pt・臨床系重点・関門の忘却防止）
+  else if (cmd === "practice") {
+    statChanges = (y === 6)
+      ? { academic: 48, skill: 0, stamina: -cost, mental: 10, charm: 8 }
+      : (y === 5)
+      ? { academic: 16, skill: 68, stamina: -cost, mental: 16, charm: 14 }
+      : { academic: 12, skill: 38, stamina: -cost, mental: 10, charm: 10 };
+    baseSubjGain = (targetInfo.mode === "all_unlocked_21" || targetInfo.mode === "gate_and_all21") ? 5 : 11;
+    if (targetInfo.useGate) {
+      gateGains = (y === 6) ? [18, 10, 18] : (y === 5) ? [12, 16, 14] : [10, 12, 12];
+    }
+
+    if (state.flags.justRepeated && !state.skills.includes("vertical_network")) {
+      statChanges.charm += 32; statChanges.mental += 16; baseSubjGain += 4;
+      unlockSkill("vertical_network");
+      eventObj = { category: "留年逆転・動的能力開花", isDynamic: true, title: "同級生が先輩になる強み（タテのネットワーク）", body: "留年したことでかつての同級生が1つ上の先輩に！実習室で手技のコツや試験のヤマを教えてもらえる最強の情報網ができた。", speaker: "1つ上の元同級生", dialogue: "「ここの実習ステップ、去年一番引っかかったところだから気をつけろよ！」" };
+    }
+  }
+  // ④ 部活・休養・交流
+  else if (cmd === "social") {
+    const stamRecover = Math.round(safeNum(state.stats.maxStamina, 100) * 0.55);
+    if (state.flags.clubSuspended) {
+      statChanges = { stamina: stamRecover, mental: 42, charm: 18 };
+      if (!state.flags.lecturerDone && y >= 2 && safeNum(state.stats.charm, 0) >= 350 && Math.random() < 0.65) {
+        state.flags.lecturerDone = true;
+        statChanges.academic += 24; statChanges.mental += 15; statChanges.charm += 35;
+        unlockSkill("career_compass");
+        eventObj = { category: "動的能力開花イベント", isDynamic: true, title: "非常勤講師の先生との放課後トーク", body: "非常勤講師の先生から歯科医師会・行政（技官）・海外留学など多様なキャリアのリアルを聞いた！", speaker: "非常勤講師の先生", dialogue: "「遠回りした経験がある人間ほど、良いリーダーになれるんだよ」" };
+      }
+    } else {
+      state.flags.clubCount++;
+      const maxUp = (state.flags.clubCount % 2 === 0) ? (3 + Math.floor(Math.random() * 5)) : 0;
+      statChanges = { stamina: stamRecover, maxStamina: maxUp, mental: 45, charm: 28 };
+
+      if (m === 8 && !state.flags.allDentalHeroWon && safeNum(state.flags.consecutiveCampCount, 0) >= 4) {
+        state.flags.allDentalHeroWon = true;
+        sceneType = "conference";
+        statChanges.charm += 85; statChanges.mental += 75; statChanges.maxStamina = safeNum(statChanges.maxStamina, 0) + 15;
+        unlockSkill("all_dental_hero");
+        eventObj = { category: "🏅 8月特別イベント：オールデンタル大活躍！！", isDynamic: true, isWorld: true, title: "全国歯学生の祭典・オールデンタルで堂々の大活躍！！", body: "8月と3月の連続合宿を乗り越え、夏の本大会で大活躍！仲間と栄光を分かち合い、精神力と魅力が飛躍的に高まった！", speaker: "部活の仲間一同", dialogue: "「お前が合宿を引っ張ってくれたおかげだ！最高にカッコよかったぞ！！」" };
+      } else if (!state.flags.clubOfficerDone && y === 3 && state.flags.clubCount >= 3 && safeNum(state.stats.charm, 0) >= 400) {
+        state.flags.clubOfficerDone = true;
+        statChanges.charm += 38; statChanges.mental += 42; statChanges.maxStamina = safeNum(statChanges.maxStamina, 0) + 10;
+        unlockSkill("organizer");
+        eventObj = { category: "動的能力開花イベント", isDynamic: true, title: "3年次・部活動の幹部に就任！", body: "3年次の幹部（主将・主務）に就任！部活と試験勉強の両立の中で、圧倒的なタイムマネジメント力が磨かれた。", speaker: "部活の同期", dialogue: "「お前が幹部になってから、部活も試験対策の連携も最高になったよ！」" };
+      } else if (!state.flags.lecturerDone && y >= 2 && safeNum(state.stats.charm, 0) >= 350 && Math.random() < 0.65) {
+        state.flags.lecturerDone = true;
+        statChanges.academic += 24; statChanges.mental += 18; statChanges.charm += 38;
+        unlockSkill("career_compass");
+        eventObj = { category: "動的能力開花イベント", isDynamic: true, title: "非常勤講師の先生との放課後トーク", body: "外部から来ている非常勤講師の先生と仲良くなり、行政（技官）・歯科医師会・海外留学など多様なキャリアのリアルを聞いた！", speaker: "非常勤講師の先生", dialogue: "「歯科医師免許は社会のあらゆるフィールドへ飛び出すパスポートなんだよ」" };
+      } else if (y >= 2 && Math.random() < 0.35) {
+        sceneType = "social";
+        if (!state.flags.hasLover) {
+          state.flags.hasLover = true;
+          statChanges.mental += 42; statChanges.charm += 28; baseSubjGain = 4;
+          eventObj = { category: "ライフイベント（恋愛）", isDynamic: false, title: "キャンパスに春が来た！恋人ができた", body: "学内の交流を通じて恋人ができた！図書館で一緒に試験勉強をして科目ポイントもアップ！", speaker: "恋人", dialogue: "「次の定期試験、お互いに絶対合格しようね！」" };
+        } else {
+          state.flags.hasLover = false;
+          statChanges.mental -= 15;
+          if (!state.skills.includes("heartbreak_growth")) {
+            statChanges.charm += 35; statChanges.mental += 35;
+            unlockSkill("heartbreak_growth");
+            eventObj = { category: "動的能力開花イベント", isDynamic: true, title: "すれ違いの別れ、そして傷心からの昇華", body: "忙しさによるすれ違いから別れることに……。痛みを乗り越え、人に寄り添える優しさと精神的タフネスが開花した。", speaker: "心の声", dialogue: "「この経験はきっと、患者さんや後輩の気持ちを理解する力になる」" };
+          } else {
+            eventObj = { category: "ライフイベント（恋愛）", isDynamic: false, title: "ほろ苦い別れ", body: "忙しさのすれ違いから別々の道を歩くことになった。目の前の課題に集中しよう。", speaker: "心の声", dialogue: "「よし、気持ちを切り替えて頑張ろう……」" };
+          }
+        }
+      }
+    }
+  }
+  // ⑤ 夏休みラボ封印
+  else if (cmd === "summer_locked") {
+    state.lastLuck = null;
+    statChanges = { stamina: -8, mental: -10 };
+    state.zenkiRetests.forEach(item => {
+      const add = 4 + Math.floor(Math.random() * 4);
+      item.score = Math.min(100, safeNum(item.score, 50) + add);
+      if (state.subjectsMap[item.name]) state.subjectsMap[item.name].score = item.score;
+    });
+    eventObj = { category: "⚠️ 夏休みラボ出入り禁止（再試験自習）", isDynamic: false, title: "夏休みのラボ通い消滅…ひとりで再試験対策", body: "7月前期試験で70点未満があったため夏休みラボ通いは不可！1月の前期再試験に向けてひとりで復習した。", speaker: "指導教授", dialogue: "「まずは1月の再試験をしっかり突破しなさい」" };
+  }
+  // ⑥ 留年年度の夏休み自粛
+  else if (cmd === "summer_repeat_restricted") {
+    state.lastLuck = null;
+    statChanges = { stamina: Math.round(safeNum(state.stats.maxStamina, 100) * 0.4), academic: 20, mental: 16 };
+    baseSubjGain = 5;
+    eventObj = { category: "🔒 留年年度・夏休み特別活動自粛", isDynamic: false, title: "夏休み集中ラボ＆学会発表自粛・基礎固め", body: "留年年度のため夏休みの集中ラボ・学会発表は自粛し、体力を整えながら履修済み科目の基礎固めを行った。", speaker: "指導教授", dialogue: "「今年しっかり進級を決めれば、来年の夏は思い切り研究できるからね」" };
+  }
+
+  // デフォルト日常＆マイナスイベント抽選
+  if (!eventObj) {
+    const dailyEv = generateDailyFlavorEvent(cmd, y, m, state.lab.name, state.lab.id);
+    if (dailyEv.bonusStat) {
+      for (const [bk, bv] of Object.entries(dailyEv.bonusStat)) {
+        statChanges[bk] = safeNum(statChanges[bk], 0) + safeNum(bv, 0);
+      }
+    }
+    const extraNote = (y === 6 && gateDecay < 0) ? `\n（※国試演習から離れたため、6年次試験科目が ${Math.abs(gateDecay)}pt 減少しました）` : "";
+    eventObj = {
+      category: dailyEv.isMinus ? "💦 キャンパスハプニング（マイナス）" : `${m}月のキャンパスライフ`,
+      isMinus: !!dailyEv.isMinus,
+      title: dailyEv.title,
+      body: dailyEv.body + extraNote,
+      speaker: dailyEv.speaker,
+      dialogue: dailyEv.dialogue
+    };
+  }
+
+  // 重要実習月イベント
+  if (m === milestone.month && cmd !== "summer_locked" && cmd !== "summer_repeat_restricted" && !eventObj.isWorld) {
+    sceneType = (y === 5) ? "practice_clinical" : (y === 6) ? "study" : "practice_basic";
+    const isFatigueFail = Math.random() < cond.failChance;
+    const isSuccess = !isFatigueFail && ((safeNum(state.stats.skill, 0) + safeNum(state.stats.academic, 0) >= 240) || cmd === "practice" || cmd === "study");
+    if (isSuccess) {
+      if (milestone.target && state.subjectsMap[milestone.target]) {
+        state.subjectsMap[milestone.target].score = Math.min(100, state.subjectsMap[milestone.target].score + milestone.bonus);
+      } else if (milestone.targetGateIdx !== undefined && state.gateSubjects[milestone.targetGateIdx]) {
+        state.gateSubjects[milestone.targetGateIdx].score = Math.min(100, state.gateSubjects[milestone.targetGateIdx].score + milestone.bonus);
+      }
+      eventObj.body += `\n✨【${milestone.title} 突破！】${milestone.body}（+${milestone.bonus}pt）`;
+    } else {
+      eventObj.body += `\n💦【${milestone.title}】なんとか終えたが、ボーナス獲得はならなかった。`;
+    }
+  }
+
+  if (state.flags.justRepeated && !state.skills.includes("empathy_healer") && safeNum(state.stats.mental, 0) >= 400) {
+    unlockSkill("empathy_healer");
+    eventObj.body += "\n✨ 留年の挫折を乗り越えたことで『挫折を知る優しさ』が開花！";
+  }
+
+  const eff = (cmd === "social" || cmd === "summer_locked" || cmd === "summer_repeat_restricted") ? 1.0 : cond.efficiency;
+  const rMult = (cmd === "summer_locked" || cmd === "summer_repeat_restricted") ? 1.0 : luck.mult;
+
+  state.flags.justRepeated = false;
+  state.lastScene = sceneType;
+  state.lastDeltas = applyStatChanges(statChanges, eff, rMult);
+
+  // ★ 期間別対象科目のポイント加算 ＆ 忘却曲線適用
+  const subjDeltas = [];
+  const studied21Names = [];
+
+  if (baseSubjGain > 0 && targetInfo.names.length > 0) {
+    targetInfo.names.forEach(sName => {
+      const obj = state.subjectsMap[sName];
+      if (!obj || !obj.unlocked) return;
+      studied21Names.push(sName);
+      let mod = Math.max(1, Math.round(baseSubjGain * eff * rMult * (0.85 + Math.random() * 0.30)));
+      if (state.skills.includes("hypothesis_note")) mod = Math.round(mod * 1.3);
+      if (state.skills.includes("vertical_network")) mod = Math.round(mod * 1.15);
+      if (isLabCmd && obj.isLabSubject) mod += 3;
+
+      const before = obj.score;
+      obj.score = Math.min(100, before + mod);
+      if (obj.score !== before) subjDeltas.push({ name: obj.short, diff: obj.score - before });
+    });
+  }
+
+  if (targetInfo.useGate && Array.isArray(state.gateSubjects)) {
+    state.gateSubjects.forEach((g, idx) => {
+      const gAdd = safeNum(gateGains[idx], 0);
+      if (gAdd > 0) {
+        let mod = Math.max(1, Math.round(gAdd * eff * rMult * (0.85 + Math.random() * 0.30)));
+        if (state.skills.includes("hypothesis_note")) mod = Math.round(mod * 1.25);
+        const before = g.score;
+        g.score = Math.min(100, before + mod);
+        if (g.score !== before) subjDeltas.push({ name: g.name, diff: g.score - before });
+      }
+    });
+  }
+
+  // 忘却曲線（全学年適用）
+  const forgetDeltas = applyForgettingCurve(studied21Names, gateDecay);
+  state.lastSubjDeltas = [...subjDeltas, ...forgetDeltas];
+
+  state.lastEvent = eventObj;
+  state.phase = "result";
+  render();
+}
+
+// ==========================================
+// 試験判定ロジック
+// ==========================================
+
+function getExamStaminaModifier() {
+  const stam = safeNum(state.stats.stamina, 50);
+  const maxStam = Math.max(1, safeNum(state.stats.maxStamina, 100));
+  const ratio = stam / maxStam;
+
+  if (ratio >= 0.55) {
+    const bonus = Math.floor(Math.random() * 5);
+    return {
+      status: "good",
+      mod: bonus,
+      title: "✨ 体力万全（緑）！試験本番で実力を100%発揮！",
+      note: bonus > 0 ? `（万全のコンディション補正：全科目 +${bonus}pt）` : "（万全の体調で本来の実力を発揮！）"
+    };
+  } else if (ratio >= 0.30) {
+    const penalty = -(6 + Math.floor(Math.random() * 5));
+    return {
+      status: "warn",
+      mod: penalty,
+      title: "💧 疲労残存（黄）…試験中に集中力が途切れた！",
+      note: `（体力不足ペナルティ：全科目 ${penalty}pt — 実力を出し切れず！）`
+    };
+  } else {
+    const penalty = -(14 + Math.floor(Math.random() * 7));
+    return {
+      status: "danger",
+      mod: penalty,
+      title: "⚠️ 体力限界（赤）！頭が真っ白になり実力発揮できず…！",
+      note: `（深刻な体力不足ペナルティ：全科目 ${penalty}pt — 試験直前の休養不足が致命傷に！）`
+    };
+  }
+}
+
+function evaluateSixthYearMainExam(examLabel) {
+  const stam = safeNum(state.stats.stamina, 50);
+  const maxStam = Math.max(1, safeNum(state.stats.maxStamina, 100));
+  const ratio = Math.max(0, Math.min(1, stam / maxStam));
+  const stamPct = Math.round(ratio * 100);
+
+  const stamMult = Number((0.65 + 0.35 * ratio).toFixed(3));
+  const stamMultPct = Math.round(stamMult * 100);
+
+  const status = ratio >= 0.75 ? "good" : ratio >= 0.45 ? "warn" : "danger";
+  const condHeader = {
+    status,
+    title: ratio >= 0.85
+      ? `✨ 体力 ${stamPct}%（万全）！本来の実力をフル発揮して${examLabel}へ！`
+      : ratio >= 0.55
+      ? `💧 体力 ${stamPct}%（やや疲労）…体力消費分だけ本番得点力が低下（倍率 ${stamMultPct}%）！`
+      : `⚠️ 体力 ${stamPct}%（危険域）！疲労による集中力低下で本番得点が大幅減衰（倍率 ${stamMultPct}%）！！`,
+    note: `【${examLabel}ルール】本番得点 ＝ 素点 × 体力係数(${stamMultPct}%) × 当日ブレ(±10%)`
+  };
+
+  const rows = state.gateSubjects.map(s => {
+    const base = safeNum(s.score, 50);
+    const variance = 0.90 + Math.random() * 0.20;
+    const varPct = Math.round((variance - 1.0) * 100);
+    const varStr = varPct >= 0 ? `+${varPct}%` : `${varPct}%`;
+    const finalScore = Math.max(0, Math.min(100, Math.round(base * stamMult * variance)));
+    const passLine = getPassThreshold(s.name, 6);
+    return {
+      name: s.name,
+      baseScore: base,
+      score: finalScore,
+      passLine: passLine,
+      varStr: varStr,
+      pass: finalScore >= passLine
+    };
+  });
+
+  return { rows, condHeader };
+}
+
+function runExamEvent(mode) {
+  const y = state.year;
+
+  // 1〜4年次 7月 前期定期試験
+  if (mode === "exam_zenki") {
+    const stamMod = getExamStaminaModifier();
+    const targets = ALL_21_SUBJECTS.filter(s => s.year === y && s.term === "zenki");
+    const passedList = [], failedList = [];
+    let totalScore = 0;
+
+    targets.forEach(t => {
+      const obj = state.subjectsMap[t.name];
+      const base = safeNum(obj.score, 50);
+      const finalScore = Math.max(0, Math.min(100, base + stamMod.mod + (Math.floor(Math.random() * 5) - 2)));
+      totalScore += finalScore;
+      const item = { name: t.name, short: t.short, baseScore: base, score: finalScore, passLine: 70 };
+      if (finalScore >= 70) {
+        obj.passed = true;
+        passedList.push(item);
+      } else {
+        failedList.push(item);
+      }
+    });
+
+    const avg = Math.round(totalScore / targets.length);
+    state.zenkiRetests = failedList;
+
+    // 9月からの後期3科目を解放（シナジー連鎖付き）
+    const carryBonus = avg >= 90 ? 14 : avg >= 80 ? 8 : avg >= 75 ? 4 : 0;
+    const acad = safeNum(state.stats.academic, 100);
+    const baseInit = Math.round(28 + Math.max(0, Math.min(18, (acad - 100) * 0.014)) + carryBonus + (state.isRepeatingCurrentYear ? 12 : 0));
+
+    if (y <= 3) {
+      const synLogs = unlockTermSubjectsWithSynergy(y, "kouki", baseInit);
+      const synText = synLogs.length > 0 ? `\n✨ 科目間シナジー連鎖ボーナス発動：${synLogs.join("・")}` : "";
+      state.examReport = {
+        title: `${y}年次 7月【前期定期試験】結果発表`,
+        subtitle: "合格ライン：70pt以上",
+        condTitle: stamMod.title,
+        condNote: stamMod.note,
+        condStatus: stamMod.status,
+        rows: [...passedList.map(s => ({ ...s, pass: true })), ...failedList.map(s => ({ ...s, pass: false }))],
+        summary: (failedList.length === 0
+          ? `🎉 全科目一発合格！（平均 ${avg}点）8月の夏休みは【履修済全科目の底上げ ＆ ラボ集中・学会発表】が解禁！`
+          : `⚠️ ${failedList.length}科目が70pt未満で【1月：前期再試験】行き！8月のラボ通い・学会は禁止となります。`) + synText
+      };
+    } else {
+      // 4年前期終了 ➔ 9月から共用試験3枠を解放
+      const allUnlocked = ALL_21_SUBJECTS.map(s => state.subjectsMap[s.name]);
+      const avg21 = Math.round(allUnlocked.reduce((a, b) => a + safeNum(b.score, 70), 0) / allUnlocked.length);
+      const cbtInit = Math.max(38, Math.min(68, Math.round(38 + Math.max(0, (avg21 - 70) * 0.7) + Math.min(8, state.flags.labVisits * 1.5))));
+      const clinArr = ALL_21_SUBJECTS.filter(s => s.group === "clinical10").map(s => state.subjectsMap[s.name]);
+      const avgClin = Math.round(clinArr.reduce((a, b) => a + safeNum(b.score, 70), 0) / clinArr.length);
+      const osceInit = Math.max(38, Math.min(68, Math.round(38 + Math.max(0, (avgClin - 70) * 0.7) + Math.min(10, safeNum(state.stats.skill, 100) * 0.008))));
+
+      state.gateSubjects = [
+        { name: "CBT", score: cbtInit, passLine: 70 },
+        { name: "OSCE面接", score: osceInit, passLine: 70 },
+        { name: "OSCE手技", score: osceInit, passLine: 70 }
+      ];
+
+      state.examReport = {
+        title: "4年次 7月【前期定期試験】結果発表",
+        subtitle: "合格ライン：70pt以上",
+        condTitle: stamMod.title,
+        condNote: stamMod.note,
+        condStatus: stamMod.status,
+        rows: [...passedList.map(s => ({ ...s, pass: true })), ...failedList.map(s => ({ ...s, pass: false }))],
+        summary: (failedList.length === 0
+          ? `🎉 4年前期を一発突破！9月からの【共用試験（CBT・OSCE）】進級試験枠が解放されました！（全21科目平均 ${avg21}pt ➔ CBT初期値 ${cbtInit}pt）`
+          : `⚠️ ${failedList.length}科目が70pt未満で【1月：前期再試験】行き！まずは夏の自習と1月追試で単位を回収しよう。`)
+      };
+    }
+
+    state.phase = "exam_report";
+    render();
+    return;
+  }
+
+  // 12月 後期定期試験 / 共用試験 / Post-CC PX / 卒業試験
+  if (mode === "exam_kouki") {
+    if (y === 6) {
+      const { rows, condHeader } = evaluateSixthYearMainExam("卒業試験");
+      const failedList = rows.filter(r => !r.pass);
+      const avg = Math.round(rows.reduce((acc, r) => acc + r.score, 0) / rows.length);
+      state.koukiRetests = failedList;
+      state.examReport = {
+        title: "6年次 12月【卒業試験】結果発表",
+        subtitle: "合格ライン：必修 80pt以上 ／ 基礎系・臨床系 70pt以上",
+        condTitle: condHeader.title,
+        condNote: condHeader.note,
+        condStatus: condHeader.status,
+        rows,
+        summary: failedList.length === 0
+          ? `🎉 卒業試験を一発突破！（平均 ${avg}点）1月は忘却ケアと体力100%調整をして2月の国家試験へ挑もう！`
+          : `⚠️ ${failedList.length}科目が基準未達で【1月：卒業試験再試験】行きとなりました！`
+      };
+      state.phase = "exam_report";
+      render();
+      return;
+    }
+
+    const stamMod = getExamStaminaModifier();
+    const passedList = [], failedList = [];
+    let totalScore = 0;
+
+    if (y <= 3) {
+      const targets = ALL_21_SUBJECTS.filter(s => s.year === y && s.term === "kouki");
+      targets.forEach(t => {
+        const obj = state.subjectsMap[t.name];
+        const base = safeNum(obj.score, 50);
+        const finalScore = Math.max(0, Math.min(100, base + stamMod.mod + (Math.floor(Math.random() * 5) - 2)));
+        totalScore += finalScore;
+        const item = { name: t.name, short: t.short, baseScore: base, score: finalScore, passLine: 70 };
+        if (finalScore >= 70) {
+          obj.passed = true;
+          passedList.push(item);
+        } else {
+          failedList.push(item);
+        }
+      });
+    } else {
+      // 4年共用試験・5年Post-CC PX
+      state.gateSubjects.forEach((g, idx) => {
+        const base = safeNum(g.score, 50);
+        const finalScore = Math.max(0, Math.min(100, base + stamMod.mod + (Math.floor(Math.random() * 5) - 2)));
+        totalScore += finalScore;
+        const item = { name: g.name, gateIdx: idx, baseScore: base, score: finalScore, passLine: 70 };
+        if (finalScore >= 70) passedList.push(item);
+        else failedList.push(item);
+      });
+    }
+
+    const avg = Math.round(totalScore / 3);
+    if (y === 4) state.historyScores.cbtOsceAvg = avg;
+    if (y === 5) state.historyScores.postCcPxAvg = avg;
+
+    const examName = y <= 3 ? `${y}年次 後期定期試験` : y === 4 ? "4年次 共用試験（CBT・OSCE）" : "5年次 Post-CC PX";
+    state.koukiRetests = failedList;
+    state.examReport = {
+      title: `12月【${examName}】結果発表`,
+      subtitle: "合格ライン：70pt以上",
+      condTitle: stamMod.title,
+      condNote: stamMod.note,
+      condStatus: stamMod.status,
+      rows: [...passedList.map(s => ({ ...s, pass: true })), ...failedList.map(s => ({ ...s, pass: false }))],
+      summary: failedList.length === 0
+        ? `🎉 見事ストレート合格！（平均 ${avg}点）1〜3月は全科目復習・進級準備に充てられます！`
+        : `⚠️ ${failedList.length}科目が70pt未満で【2月：後期再試験】行きとなりました！`
+    };
+    state.phase = "exam_report";
+    render();
+    return;
+  }
+
+  // 再試験処理（1月前期再試・1月卒試再試・2月後期再試）
+  if (mode === "retest_zenki" || mode === "retest_grad" || mode === "retest_kouki") {
+    const studyCost = getStaminaCost("retest_study");
+    state.stats.stamina = Math.max(0, safeNum(state.stats.stamina, 50) - studyCost);
+    const postStudyCond = getExamStaminaModifier();
+    const list = (mode === "retest_zenki") ? state.zenkiRetests : state.koukiRetests;
+    const bonus = Math.min(24, 10 + safeNum(state.stats.academic, 100) * 0.012) + (state.skills.includes("retake_master") ? 8 : 0);
+
+    const results = list.map(s => {
+      const base = safeNum(s.score, 50);
+      const finalScore = Math.max(0, Math.min(100, Math.round(base + bonus + postStudyCond.mod + (Math.floor(Math.random() * 5) - 2))));
+      const passLine = getPassThreshold(s.name, y);
+      return { ...s, baseScore: base, score: finalScore, passLine, pass: finalScore >= passLine };
+    });
+
+    if (results.every(r => r.pass)) {
+      results.forEach(r => {
+        if (state.subjectsMap[r.name]) {
+          state.subjectsMap[r.name].passed = true;
+          state.subjectsMap[r.name].score = r.score;
+        }
+      });
+      if (mode === "retest_zenki") state.zenkiRetests = [];
+      else state.koukiRetests = [];
+
+      state.examReport = {
+        title: `${mode === "retest_grad" ? "1月【卒試再試験】" : mode === "retest_zenki" ? "1月【前期再試験】" : "2月【後期再試験】"}突破！`,
+        subtitle: `猛勉強（体力 -${studyCost}）の末、すべて基準突破！`,
+        condTitle: postStudyCond.title,
+        condNote: postStudyCond.note,
+        condStatus: postStudyCond.status,
+        rows: results,
+        summary: "🎉 再試験をクリアしました！次のステップへ進みましょう！"
+      };
+      state.phase = "exam_report";
+    } else {
+      handleRepeatOrExpel(results, "再試験でも合格ラインに届かず、不合格が確定してしまった……！", postStudyCond);
+    }
+    render();
+    return;
+  }
+
+  // 6年次2月 国家試験（スコア基準＋学力B(1200)以上＋精神C(700)以上＋当日体力30%未満でないこと）
+  if (mode === "national_exam") {
+    const { rows, condHeader } = evaluateSixthYearMainExam("歯科医師国家試験");
+    const scoresOk = rows.every(r => r.pass);
+    const acadVal = safeNum(state.stats.academic, 0);
+    const mentalVal = safeNum(state.stats.mental, 0);
+    const stamNow = safeNum(state.stats.stamina, 0);
+    const stamMax = Math.max(1, safeNum(state.stats.maxStamina, 100));
+    const stamRatio = stamNow / stamMax;
+
+    const acadOk = acadVal >= 1200;
+    const mentalOk = mentalVal >= 700;
+    const stamOk = stamRatio >= 0.30;
+    const passed = scoresOk && acadOk && mentalOk && stamOk;
+
+    const extraNotes = [];
+    if (!acadOk) extraNotes.push(`・学力不足（現在 ${acadVal} ／ 合格には B＝1200 以上が必要）`);
+    if (!mentalOk) extraNotes.push(`・メンタル不足（現在 ${mentalVal} ／ 合格には C＝700 以上が必要）`);
+    if (!stamOk) extraNotes.push(`・当日体力赤ゲージ（現在 ${Math.round(stamRatio * 100)}% ／ 30%未満では実力を発揮できず）`);
+
+    state.nationalExamResult = { passed, rows, condHeader };
+    state.examReport = {
+      title: "6年次 2月【歯科医師国家試験】受験完了！",
+      subtitle: "基準：必修80・基礎70・臨床70以上 ＋ 学力B(1200)以上 ＋ 精神C(700)以上",
+      condTitle: condHeader.title,
+      condNote: condHeader.note,
+      condStatus: condHeader.status,
+      rows,
+      summary: passed
+        ? `✨ 全基準クリア！学力(${acadVal}・${getRank(acadVal)})・精神(${mentalVal}・${getRank(mentalVal)})も盤石だ！3月の卒業式を迎えよう！`
+        : `💦 合格基準に届かない点があった……
+${extraNotes.join("\\n")}
+3月の卒業式へ向かおう。`
+    };
+    state.phase = "exam_report";
+    render();
+    return;
+  }
+}
+
+function handleRepeatOrExpel(rows, reasonText, stamMod) {
+  const y = state.year;
+  state.yearRepeats[y] = safeNum(state.yearRepeats[y], 0) + 1;
+
+  if (state.yearRepeats[y] >= 2) {
+    const expelEnd = {
+      id: "expelled_gameover", rarity: "C", cardCode: "CARD No.11 [C]", isExpelled: true,
+      badge: "学則規定・放校退学", title: `${y}年次 2度目の留年 — 放校・退学決定`,
+      subtitle: "各学年の留年は1回まで。学則により歯学部を去ることになった…",
+      condTitle: stamMod.title, condNote: stamMod.note, condStatus: stamMod.status, rows,
+      story: `${reasonText}\n\n同じ学年での留年は1回までという学則規定により放校・退学となった。次は体調管理と科目ケアを見直し、リベンジしよう！`
+    };
+    saveDexEnding(expelEnd.id);
+    state.ending = expelEnd;
+    state.examReport = null;
+    state.phase = "ending";
+    return;
+  }
+
+  state.repeatCount++;
+  state.isRepeatingCurrentYear = true;
+  state.flags.justRepeated = true;
+  state.flags.clubSuspended = true;
+  state.flags.consecutiveCampCount = 0;
+  state.zenkiRetests = [];
+  state.koukiRetests = [];
+
+  state.stats.charm = Math.max(10, safeNum(state.stats.charm, 50) - 45);
+  state.stats.mental = Math.max(15, safeNum(state.stats.mental, 50) - 35);
+
+  state.examReport = {
+    title: `⚠️ 再試験不合格 — ${y}年次 留年決定（イエローカード）`,
+    subtitle: "※同じ学年での留年は1回まで（次落ちると退学！）",
+    condTitle: stamMod.title, condNote: stamMod.note, condStatus: stamMod.status, rows,
+    summary: `${reasonText}\n（通算留年：${state.repeatCount}回目）\n・🚫 部活休止・ラボ活動制限ペナルティが発生します。`,
+    forceNextYear: true
+  };
+  state.phase = "exam_report";
+}
+
+function nextMonth() {
+  if (state.examReport && state.examReport.forceNextYear) {
+    state.examReport = null;
+    state.month = 4;
+    state.justPromotedToApril = false;
+    state.phase = "action";
+    render();
+    return;
+  }
+  state.examReport = null;
+
+  if (state.justPromotedToApril) {
+    state.justPromotedToApril = false;
+    state.phase = "action";
+    render();
+    return;
+  }
+
+  // 3月終了 ➔ 新学年4月進級
+  if (state.month === 3) {
+    state.year++;
+    state.month = 4;
+    state.isRepeatingCurrentYear = false;
+    state.zenkiRetests = [];
+    state.koukiRetests = [];
+    state.justPromotedToApril = true;
+
+    const acad = safeNum(state.stats.academic, 100);
+    const baseInit = Math.max(28, Math.min(64, Math.round(28 + (acad - 100) * 0.012)));
+    let bodyText = "";
+
+    if (state.year <= 4) {
+      const synLogs = unlockTermSubjectsWithSynergy(state.year, "zenki", baseInit);
+      const synText = synLogs.length > 0 ? `\n✨ 科目間シナジー連鎖ボーナス発動：${synLogs.join("・")}` : "";
+      bodyText = `${state.year}年次 4月スタート！前期3科目が解放された！${synText}`;
+    } else if (state.year === 5) {
+      const cbtAvg = safeNum(state.historyScores.cbtOsceAvg, 70);
+      const clinArr = ALL_21_SUBJECTS.filter(s => s.group === "clinical10").map(s => state.subjectsMap[s.name]);
+      const avgClin = Math.round(clinArr.reduce((a, b) => a + safeNum(b.score, 70), 0) / clinArr.length);
+      const init5 = Math.max(38, Math.min(68, Math.round(38 + Math.max(0, (cbtAvg - 70) * 0.5) + Math.max(0, (avgClin - 70) * 0.5))));
+      state.gateSubjects = [
+        { name: "臨床実習", score: init5, passLine: 70 },
+        { name: "CPX", score: init5, passLine: 70 },
+        { name: "CSX", score: init5, passLine: 70 }
+      ];
+      bodyText = `5年次 4月スタート！診療参加型臨床実習＆Post-CC PX進級試験枠が解放された！（初期値 ${init5}pt）`;
+    } else {
+      // 6年次：全21科目・共用試験・5年成績から「必修(80pt)・基礎系(70pt)・臨床系(70pt)」のベース値を算出
+      const basic8 = ALL_21_SUBJECTS.filter(s => s.group === "basic8").map(s => state.subjectsMap[s.name]);
+      const avgB8 = basic8.reduce((a, b) => a + safeNum(b.score, 70), 0) / basic8.length;
+      const clin10 = ALL_21_SUBJECTS.filter(s => s.group === "clinical10").map(s => state.subjectsMap[s.name]);
+      const avgC10 = clin10.reduce((a, b) => a + safeNum(b.score, 70), 0) / clin10.length;
+      const all21 = ALL_21_SUBJECTS.map(s => state.subjectsMap[s.name]);
+      const avgAll = all21.reduce((a, b) => a + safeNum(b.score, 70), 0) / all21.length;
+
+      const cbtAvg = safeNum(state.historyScores.cbtOsceAvg, 70);
+      const pxAvg = safeNum(state.historyScores.postCcPxAvg, 70);
+
+      const hissyuBase = Math.max(46, Math.min(76, Math.round(46 + Math.max(0, (avgAll - 70) * 0.7) + Math.max(0, (cbtAvg - 70) * 0.5))));
+      const kisoBase = Math.max(38, Math.min(68, Math.round(38 + Math.max(0, (avgB8 - 70) * 0.7) + Math.max(0, (cbtAvg - 70) * 0.5))));
+      const rinshoBase = Math.max(38, Math.min(68, Math.round(38 + Math.max(0, (avgC10 - 70) * 0.6) + Math.max(0, (pxAvg - 70) * 0.5))));
+
+      state.gateSubjects = [
+        { name: "必修", score: hissyuBase, passLine: 80 },
+        { name: "基礎系", score: kisoBase, passLine: 70 },
+        { name: "臨床系", score: rinshoBase, passLine: 70 }
+      ];
+      bodyText = `最高学年（6年次）スタート！1〜5年次の全21科目・共用試験・5年成績から初期ベース値を算出！\n・必修(80pt基準)：${hissyuBase}pt ／ 基礎系(70pt基準)：${kisoBase}pt ／ 臨床系(70pt基準)：${rinshoBase}pt`;
+    }
+
+    state.lastLuck = null;
+    state.lastScene = "campus";
+    state.lastEvent = {
+      category: `🌸 ${state.year}年次 進級！`,
+      title: `${state.year}年次 4月スタート！`,
+      body: bodyText,
+      speaker: "ガイダンス担当教員",
+      dialogue: "「これまでの積み重ねが次の科目の土台になります。計画的に進めましょう！」"
+    };
+    state.lastDeltas = {};
+    state.lastSubjDeltas = [];
+    state.phase = "result";
+    render();
+    return;
+  }
+
+  state.month = (state.month === 12) ? 1 : state.month + 1;
+  state.phase = "action";
+  render();
+}
+
+function evaluateEnding(passedNationalExam, examRows, stamMod) {
+  const s = state.stats;
+  const sk = state.skills;
+  let end = {};
+
+  const acad = safeNum(s.academic, 0), skill = safeNum(s.skill, 0), mental = safeNum(s.mental, 0), charm = safeNum(s.charm, 0);
+  const labVisits = safeNum(state.flags.labVisits, 0);
+  const isHygieneLab = (state.lab && state.lab.id === "hygiene");
+  const isPharmOrPhysLab = (state.lab && ["pharmacology", "physiology", "biochemistry"].includes(state.lab.id));
+
+  if (!passedNationalExam) {
+    end = { id: "ronin_challenger", rarity: "N", cardCode: "CARD No.10 [N]", badge: "次なる挑戦へ", title: "あと一歩届かなかった国家試験 — 再起のチャレンジャー", subtitle: "合格基準にわずかに届かず…しかし経験は消えない！", condTitle: stamMod.title, condNote: stamMod.note, condStatus: stamMod.status, rows: examRows, story: "2月の歯科医師国家試験は基準未達となったが、培った粘り強さを胸に翌年のリベンジ合格を果たす未来が待っている！" };
+  } else if (sk.includes("iadr_champion")) {
+    end = { id: "iadr_world_champion", rarity: "UR", cardCode: "CARD No.01 [UR]", isWorld: true, badge: "👑 最高栄誉・国際歯学王者", title: "WDSC世界王者・世界の歯学を牽引するトップサイエンティスト", subtitle: "ポスター賞➔JDSC受賞➔翌年6月WDSC世界優勝！！", condTitle: stamMod.title, condNote: stamMod.note, condStatus: stamMod.status, rows: examRows, story: "史上最高峰の国際三冠を達成し、国家試験も見事突破！世界の歯学研究を率いるトップリーダーとなった！" };
+  } else if (sk.includes("cross_border") && sk.includes("career_compass") && charm >= 2080 && mental >= 1900) {
+    end = { id: "global_researcher", rarity: "SSR", cardCode: "CARD No.02 [SSR]", badge: "★ 特殊キャリア：国際研究・WHO", title: "世界を舞台に駆ける国際共同研究者・WHO専門官", subtitle: "『越境する科学者』×『キャリアの羅針盤』", condTitle: stamMod.title, condNote: stamMod.note, condStatus: stamMod.status, rows: examRows, story: "学外研究機関での協働経験を糧に海外・WHOへ飛び出し、国際口腔保健プロジェクトを牽引するリーダーとなった！" };
+  } else if (sk.includes("raw_data_eye") && acad >= (isPharmOrPhysLab ? 2000 : 2180) && skill >= 2000) {
+    end = { id: "pharma_innovator", rarity: "SSR", cardCode: "CARD No.03 [SSR]", badge: "★ 特殊キャリア：創薬・開発", title: "製薬・ヘルスケア企業の創薬イノベーター", subtitle: "『生データの眼』が新薬を創り出す", condTitle: stamMod.title, condNote: stamMod.note, condStatus: stamMod.status, rows: examRows, story: "歯科医師免許と基礎研究の洞察力を武器に企業の研究所へ進出し、画期的な口腔治療薬の開発を牽引した！" };
+  } else if (sk.includes("hypothesis_note") && sk.includes("empathy_healer") && acad >= 2000 && charm >= 2080) {
+    end = { id: "edu_innovator", rarity: "SSR", cardCode: "CARD No.04 [SSR]", badge: "★ 特殊キャリア：歯学教育改革", title: "学生の心を動かす歯科医学教育イノベーター", subtitle: "『仮説思考ノート術』×『挫折を知る優しさ』", condTitle: stamMod.title, condNote: stamMod.note, condStatus: stamMod.status, rows: examRows, story: "遠回りの経験と仮説思考ノート術を掛け合わせ、次世代の歯学生を育てる教育イノベーターとなった！" };
+  } else if (sk.includes("career_compass") && charm >= (isHygieneLab ? 1550 : 1800) && acad >= (isHygieneLab ? 1550 : 1700)) {
+    end = { id: "policy_leader", rarity: "SSR", cardCode: "CARD No.05 [SSR]", badge: "★ 特殊キャリア：行政・歯科医師会", title: "歯科医療の未来を創る行政官・歯科医師会リーダー", subtitle: "『キャリアの羅針盤』が拓いた社会変革", condTitle: stamMod.title, condNote: stamMod.note, condStatus: stamMod.status, rows: examRows, story: "厚労省の歯科系技官・歯科医師会役員として医療政策を立案し、国全体の口腔の健康を守るリーダーとなった！" };
+  } else if (acad >= (sk.includes("jadr_winner") ? 2280 : 2650) && (sk.includes("raw_data_eye") || sk.includes("cross_border")) && labVisits >= 5) {
+    end = { id: "pi_professor", rarity: "SR", cardCode: "CARD No.06 [SR]", badge: "王道基礎研究者ルート", title: `未知を拓く${state.lab.name} 教授・研究室主宰者（PI）`, subtitle: "世界の歯学を動かす科学者へ", condTitle: stamMod.title, condNote: stamMod.note, condStatus: stamMod.status, rows: examRows, story: "国家試験合格後、大学院・海外留学を経て母校の教授（PI）に就任！次世代に研究の魅力を伝える指導者となった。" };
+  } else if (acad >= 1900 && skill >= 1900 && (sk.includes("lab_bond") || labVisits >= 4)) {
+    end = { id: "dual_career", rarity: "SR", cardCode: "CARD No.07 [SR]", badge: "ハイブリッド二刀流ルート", title: "臨床と研究を繋ぐ、二刀流の臨床・基礎歯科医", subtitle: "昼はチェアサイド、夜はラボで「なぜ？」を解明", condTitle: stamMod.title, condNote: stamMod.note, condStatus: stamMod.status, rows: examRows, story: "臨床医と社会人大学院の二刀流を選択し、臨床の疑問を基礎研究で解き明かす橋渡し研究者となった！" };
+  } else if (skill >= 2080 && charm >= 1600) {
+    end = { id: "master_clinician", rarity: "SR", cardCode: "CARD No.08 [SR]", badge: "地域医療の柱ルート", title: "科学の目と温かさを持つ、地域の名開業医・医院継承者", subtitle: "根拠ある治療と人間的魅力で信頼される臨床家", condTitle: stamMod.title, condNote: stamMod.note, condStatus: stamMod.status, rows: examRows, story: "基礎科学の根拠（EBM）と確かな手技で地域の患者さんから深く信頼される人気クリニックを築き上げた！" };
+  } else {
+    end = { id: "standard_dentist", rarity: "R", cardCode: "CARD No.09 [R]", badge: "国家試験一発合格", title: "確かな一歩を踏み出した若き歯科医師", subtitle: "6年間の学びを胸に医療の世界へ！", condTitle: stamMod.title, condNote: stamMod.note, condStatus: stamMod.status, rows: examRows, story: "2月の歯科医師国家試験（必修80pt・基礎70pt・臨床70pt以上）を見事突破！臨床研修医として新たな一歩を踏み出した！" };
+  }
+
+  saveDexEnding(end.id);
+  state.ending = end;
+  state.phase = "ending";
+  render();
+}
+
+
+function openGuide() {
+  document.getElementById("guideModal").style.display = "flex";
+}
+function closeGuide() {
+  document.getElementById("guideModal").style.display = "none";
+}
+
+function openDex(defaultTab = "endings") {
+  currentDexTab = defaultTab;
+  renderDexContent();
+  document.getElementById("dexModal").style.display = "flex";
+}
+
+function closeDex() {
+  document.getElementById("dexModal").style.display = "none";
+}
+
+function switchDexTab(tab) {
+  currentDexTab = tab;
+  document.getElementById("tabEndings").classList.toggle("active", tab === "endings");
+  document.getElementById("tabSkills").classList.toggle("active", tab === "skills");
+  renderDexContent();
+}
+
+function renderDexContent() {
+  const dex = loadDex();
+  const totalItems = ENDING_CATALOG.length + Object.keys(DYNAMIC_SKILLS).length;
+  const unlockedItems = dex.endings.length + dex.skills.length;
+  const pct = Math.round((unlockedItems / totalItems) * 100);
+  document.getElementById("dexRateText").textContent = `達成率：${pct}%（${unlockedItems}/${totalItems}） ／ プレイ：${dex.clears}周`;
+
+  const body = document.getElementById("dexBody");
+  if (currentDexTab === "endings") {
+    body.innerHTML = ENDING_CATALOG.map(item => {
+      const isUnlocked = dex.endings.includes(item.id);
+      return `
+        <div class="dex-card ${isUnlocked ? "unlocked" : "locked"}">
+          <div style="display:flex; justify-content:space-between; font-size:0.68rem; font-weight:800;">
+            <span>${item.cardCode} ${isUnlocked ? "✨獲得済" : "🔒未獲得"}</span>
+            <span>${item.badge}</span>
+          </div>
+          ${isUnlocked ? `<div class="dex-card-art-wrap">${getEndingCardSVG(item.id)}</div>` : `<div class="dex-card-locked-art">🔒 ${item.cardCode}</div>`}
+          <div style="font-size:0.86rem; font-weight:800;">${isUnlocked ? item.title : "？？？"}</div>
+          <div style="font-size:0.74rem; color:#475569;">${isUnlocked ? item.desc : "エンディング達成で解放"}</div>
+          <div class="dex-hint">💡 ${item.hint}</div>
+        </div>
+      `;
+    }).join("") + `<div style="text-align:center; padding:8px;"><button onclick="resetDex()" style="font-size:0.7rem; padding:4px 10px;">図鑑リセット</button></div>`;
+  } else {
+    body.innerHTML = Object.entries(DYNAMIC_SKILLS).map(([id, sk], idx) => {
+      const isUnlocked = dex.skills.includes(id);
+      return `
+        <div class="dex-card ${isUnlocked ? "unlocked" : "locked"}">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div style="width:42px; height:42px; flex-shrink:0;">${isUnlocked ? getSkillEmblemSVG(id) : `<div style="width:42px;height:42px;background:#e2e8f0;border-radius:10px;display:flex;align-items:center;justify-content:center;">🔒</div>`}</div>
+            <div>
+              <div style="font-size:0.84rem; font-weight:800;">No.${idx + 1} ${isUnlocked ? sk.name : "？？？"}</div>
+              <div style="font-size:0.73rem; color:#475569;">${isUnlocked ? sk.desc : "条件達成で開花"}</div>
+            </div>
+          </div>
+          <div class="dex-hint">💡 ${sk.hint}</div>
+        </div>
+      `;
+    }).join("");
+  }
+}
+
+// ==========================================
+// レンダリング（1画面完結・スワイプ不要レイアウト）
+// ==========================================
+function render() {
+  const app = document.getElementById("app");
+  const dex = loadDex();
+  const totalItems = ENDING_CATALOG.length + Object.keys(DYNAMIC_SKILLS).length;
+  const unlockedItems = dex.endings.length + dex.skills.length;
+  const compPct = Math.round((unlockedItems / totalItems) * 100);
+
+  if (!state.phase) {
+    app.innerHTML = `
+      <div class="title-screen">
+        <div class="logo-box">
+          <div class="logo-sub">歯学生ライフ＆キャリア育成シミュレーション</div>
+          <div class="logo-main">デンつく！Ver.25</div>
+          <div class="logo-desc">解説書モーダル・忘却曲線強化・6年3月卒業式・五角形チャート・国試学力B条件版</div>
+        </div>
+        <div class="scene-illus-wrap title-banner">${getSceneSVG("campus")}</div>
+        <div class="story-card" style="text-align:left; flex:none;">
+          <div class="event-category">Ver.18 バグ修正＆スクエア挿絵改善版</div>
+          <div class="event-body">・<strong>スワイプ不要の1画面完結レイアウト！</strong>全21科目＋高学年の進級・卒業試験3枠・ステータス・行動ボタンが1画面にすべて収まります！
+・<strong>フェアな科目間シナジー連鎖：</strong>基礎8講座がそれぞれ臨床3科目ずつへ対等に連鎖ボーナスを供給！科目タップで繋がりが光ります！
+・<strong>期間別集中学習＆全学年忘却曲線：</strong>4-7月は前期集中、8月は全科目、9-12月は後期集中、1-3月は全科目！リアルなマイナスイベント5種も追加！</div>
+        </div>
+        <div class="story-card" style="text-align:left; flex:none; padding:8px 10px;">
+          <label for="nicknameInput" style="font-size:0.72rem; font-weight:800; color:#0f766e;">✏️ ニックネーム（空欄なら「デンつく」）</label>
+          <input id="nicknameInput" class="nickname-input" type="text" maxlength="12" value="${getSavedNickname()}" placeholder="例：デンつく（空欄のままでも「デンつく」で開始）">
+        </div>
+        <button class="btn btn-primary" onclick="showRootSelect()">入学手続きへ進む（スタート）</button>
+        <div class="action-grid-2x2">
+          <button class="btn btn-recover" style="text-align:center; align-items:center;" onclick="openGuide()">📖 解説書を読む</button>
+          <button class="btn btn-dex" onclick="openDex('endings')">🃏 図鑑 (${compPct}%)</button>
+        </div>
+        <div class="copyright-footer">
+          © 2026 satokei All Rights Reserved.<br>
+          ※個人の趣味・創作によるフィクションのシミュレーションゲームです。
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (state.phase === "select_root") {
+    app.innerHTML = `
+      <header><div class="header-top" style="margin-bottom:0;"><div class="term-badge">🎓 STEP 1：ルーツ選択</div><button class="dex-mini-btn" onclick="openDex('endings')">🃏図鑑 ${compPct}%</button></div></header>
+      <main>
+        <div class="root-list">
+          ${ROOTS.map(r => `
+            <div class="root-card" onclick="selectRootAndGoLab('${r.id}')">
+              <div class="root-card-header"><span class="root-name">${r.name}</span><span class="root-bonus">${r.bonusText}</span></div>
+              <div class="root-detail">${r.detail}</div>
+            </div>
+          `).join("")}
+        </div>
+      </main>
+    `;
+    return;
+  }
+
+  if (state.phase === "select_lab") {
+    app.innerHTML = `
+      <header><div class="header-top" style="margin-bottom:0;"><div class="term-badge">🔬 STEP 2：研究室選択（全8講座対等連鎖）</div><button class="dex-mini-btn" onclick="openDex('endings')">🃏図鑑 ${compPct}%</button></div></header>
+      <main>
+        <div class="root-list">
+          ${LABS.map(l => `
+            <div class="root-card" onclick="initGameWithLab('${l.id}')">
+              <div class="lab-card-top">
+                <div class="lab-mini-svg">${getLabMiniSVG(l.id)}</div>
+                <div style="flex:1;">
+                  <div class="root-card-header"><span class="root-name">${l.name}</span><span class="root-bonus">${l.bonusText}</span></div>
+                  <div class="root-detail">${l.detail}</div>
+                </div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </main>
+    `;
+    return;
+  }
+
+  // 共通ヘッダー ＋ 全21科目マトリクス ＋ 高学年の進級・卒業試験3枠
+  const cond = getCondition();
+  const stam = safeNum(state.stats.stamina, 50);
+  const maxStam = Math.max(1, safeNum(state.stats.maxStamina, 100));
+  const stamPct = Math.round((stam / maxStam) * 100);
+  const stamColor = cond.level === "danger" ? "#f43f5e" : cond.level === "warn" ? "#facc15" : "#4ade80";
+  const targetInfo = getActiveTargetInfo();
+
+  const upsOfSelected = highlightedSubject ? getUpstreamSubjects(highlightedSubject) : [];
+  const downsOfSelected = highlightedSubject ? (SUBJECT_LINKS[highlightedSubject] || []) : [];
+
+  // 下段：高学年の進級・卒業試験3枠の表示内容
+  let gateHTML = "";
+  if (state.year <= 3 || (state.year === 4 && state.month <= 8)) {
+    const unlockedList = ALL_21_SUBJECTS.filter(s => state.subjectsMap[s.name].unlocked).map(s => state.subjectsMap[s.name]);
+    const avgNow = unlockedList.length > 0 ? Math.round(unlockedList.reduce((a, b) => a + b.score, 0) / unlockedList.length) : 0;
+    gateHTML = `
+      <div class="gate-chip" style="grid-column: span 3; justify-content:center; font-size:0.62rem;">
+        🔒 高学年の進級・卒業試験（4年後期CBT/OSCE・5年Post-CC PX・6年国試）｜ 履修済平均：${avgNow}pt
+      </div>
+    `;
+  } else {
+    gateHTML = state.gateSubjects.map(g => {
+      const pLine = g.passLine || 70;
+      const isPass = g.score >= pLine;
+      const isHissyu = (g.name === "必修");
+      return `
+        <div class="gate-chip active ${isPass ? "pass" : ""} ${isHissyu ? "hissyu" : ""}">
+          <span>${g.name}</span>
+          <span>${g.score}<small style="font-size:0.55rem;">/${pLine}</small></span>
+        </div>
+      `;
+    }).join("");
+  }
+
+  const headerAndMatrixHTML = `
+    <header>
+      <div class="header-top">
+        <div class="term-badge">
+          <span>${state.year}年</span>
+          <span class="month-pill">${state.month}月</span>
+          <span class="period-pill">${targetInfo.label}</span>
+          ${state.isRepeatingCurrentYear ? `<span class="repeat-badge">留年中</span>` : ""}
+        </div>
+        <div class="header-right">
+          <div class="lab-tag">🔬${state.lab.name.replace("講座", "")}</div>
+          <button class="dex-mini-btn" onclick="openGuide()">📖解説</button>
+          <button class="dex-mini-btn" onclick="openDex('endings')">🃏図鑑</button>
+        </div>
+      </div>
+
+      <div class="status-compact-wrap">
+        <div class="stam-mini-box">
+          <div class="stam-mini-top">
+            <span>⚡${stam}/${maxStam}</span>
+            <span>${cond.label}</span>
+          </div>
+          <div class="stamina-bar-bg">
+            <div class="stamina-bar-fill" style="width:${stamPct}%; background-color:${stamColor};"></div>
+          </div>
+        </div>
+        <div class="stats-grid">
+          ${[
+            { key: "academic", label: "学力" },
+            { key: "skill", label: "技術" },
+            { key: "mental", label: "精神" },
+            { key: "charm", label: "魅力" }
+          ].map(sd => {
+            const val = safeNum(state.stats[sd.key], 0);
+            return `
+              <div class="stat-item">
+                <span class="stat-label">${sd.label}</span>
+                <div class="stat-val-row">
+                  <span class="stat-rank">${getRank(val)}</span>
+                  <span class="stat-val">${val}</span>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    </header>
+
+    <div class="matrix-panel">
+      <div class="matrix-header">
+        <span class="matrix-title">📘 全21科目マトリクス（70pt突破・タップで連鎖確認）</span>
+        <span class="matrix-hint">${highlightedSubject ? `🔗 ${highlightedSubject}の関連表示中` : "黄色:土台 / 紫:応用先"}</span>
+      </div>
+      <div class="matrix-grid-21">
+        ${ALL_21_SUBJECTS.map(s => {
+          const obj = state.subjectsMap[s.name];
+          const isTargetNow = targetInfo.names.includes(s.name);
+          let relCls = "";
+          if (highlightedSubject === s.name) relCls = "rel-self";
+          else if (upsOfSelected.includes(s.name)) relCls = "rel-up";
+          else if (downsOfSelected.includes(s.name)) relCls = "rel-down";
+
+          return `
+            <div class="m-chip ${obj.unlocked ? "unlocked" : ""} ${isTargetNow ? "active-term" : ""} ${obj.passed ? "passed" : ""} ${obj.isLabSubject ? "lab-spec" : ""} ${relCls}"
+                 onclick="toggleSubjectHighlight('${s.name}')">
+              <span class="m-name">${obj.isLabSubject ? "🔬" : ""}${obj.short}</span>
+              <span class="m-score">${obj.unlocked ? obj.score : "--"}</span>
+            </div>
+          `;
+        }).join("")}
+      </div>
+      <div class="gate-row">${gateHTML}</div>
+    </div>
+
+    <div class="skills-bar">
+      <span class="skills-title">🏅能力:</span>
+      ${state.skills.length === 0
+        ? `<span class="skill-empty">未開花</span>`
+        : state.skills.map(id => {
+            const sk = DYNAMIC_SKILLS[id];
+            return `<span class="skill-chip ${sk.isGold ? "gold" : ""}" onclick="openSkillModal('${id}')">${sk.name}</span>`;
+          }).join("")
+      }
+    </div>
+  `;
+
+  if (state.phase === "opening") {
+    app.innerHTML = `
+      ${headerAndMatrixHTML}
+      <main>
+        <div class="story-card">
+          <div class="story-head-row">
+            <div class="story-head-text">
+              <div class="card-top-meta"><span class="event-category">🌸 4月 入学ガイダンス</span></div>
+              <div class="event-title">歯学部での6年間が幕を開ける！</div>
+            </div>
+            <div class="scene-illus-wrap">${getSceneSVG("campus")}</div>
+          </div>
+          <div class="event-body">あなたは歯学部に入学しました。4月に部活動に入りました。\n入学ガイダンスにて<strong>「学生生活、勉強にプライベートに大いに楽しんでください。研究室に出入りするのもいいですよ。」</strong>との言葉から、<strong>${state.lab.name}</strong>に興味が出ています。\n\n上部の<strong>全21科目マトリクス</strong>をタップすると、基礎科目から臨床科目へのシナジー連鎖（黄色＝土台・紫＝応用先）が確認できます！</div>
+        </div>
+      </main>
+      <div class="action-area">
+        <button class="btn btn-primary" onclick="startActionPhase()">1年次 4月の行動を選択する ▶</button>
+      </div>
+    `;
+    return;
+  }
+
+  if (state.phase === "action") {
+    const mode = getMonthMode();
+    const y = state.year;
+    const m = state.month;
+
+    if (mode === "graduation_ceremony") {
+      const nat = state.nationalExamResult || { passed: true, rows: [], condHeader: {} };
+      const pName = state.nickname || "デンつく";
+      const bonusMsg = nat.passed
+        ? `国家試験も見事突破し、${pName}さんは晴れやかな笑顔で学位記を受け取った！`
+        : `国家試験は次年度への挑戦となったが、${pName}さんは6年間の全単位を修得し堂々と卒業の日を迎えた！`;
+      app.innerHTML = `
+        ${headerAndMatrixHTML}
+        <main>
+          <div class="story-card">
+            <div class="story-head-row">
+              <div class="story-head-text">
+                <div class="card-top-meta"><span class="event-category world">🎓 6年次 3月 卒業式</span></div>
+                <div class="event-title">歯学部 卒業式 〜6年間の集大成〜</div>
+              </div>
+              <div class="scene-illus-wrap world">${getSceneSVG("graduation")}</div>
+            </div>
+            <div class="event-body">桜がほころぶ3月、ついに卒業式の日を迎えた。
+
+${bonusMsg}
+
+${state.lab.name}の指導教授や仲間たちと記念写真を撮り合い、それぞれの新しいステージへと旅立つ時が来た！</div>
+            <div class="dialogue-box">
+              <div class="dialogue-speaker">${state.lab.name} 指導教授 ＆ 同級生一同</div>
+              <div>「${pName}、卒業おめでとう！6年間本当によく頑張ったね。これからの活躍を心から応援しているよ！」</div>
+            </div>
+          </div>
+        </main>
+        <div class="action-area">
+          <button class="btn btn-primary" onclick="finishGraduationToEnding()">卒業式を終えてキャリア認定カードを受け取る ▶</button>
+        </div>
+      `;
+      return;
+    }
+
+    if (mode !== "daily" && mode !== "summer_free" && mode !== "summer_locked" && mode !== "summer_repeat_restricted") {
+      let title = "", desc = "", btnLabel = "";
+      const studyCost = getStaminaCost("retest_study");
+      if (mode === "exam_zenki") { title = `${y}年次 7月【前期定期試験】`; desc = "前期3科目の定期試験本番！各科目70pt以上で突破し、夏休みの全科目底上げ＆ラボ活動を解禁しよう！"; btnLabel = "前期定期試験を受験する ▶"; }
+      else if (mode === "exam_kouki") { title = y === 6 ? "6年次 12月【卒業試験】" : `${y}年次 12月【後期・関門試験】`; desc = y === 6 ? "合格基準：必修80pt・基礎70pt・臨床70pt以上（素点×体力%×ブレ±10%）" : "70pt以上でストレート突破！未達科目は再試験へ回ります。"; btnLabel = "試験を受験する ▶"; }
+      else if (mode === "retest_zenki") { title = `${y}年次 1月【前期再試験】`; desc = `猛勉強（体力 -${studyCost}）して7月未達科目に再挑戦！`; btnLabel = "猛勉強して前期再試験へ ▶"; }
+      else if (mode === "retest_grad") { title = "6年次 1月【卒業試験 再試験】"; desc = `猛勉強（体力 -${studyCost}）して卒業資格を勝ち取ろう！`; btnLabel = "猛勉強して卒試再試験へ ▶"; }
+      else if (mode === "retest_kouki") { title = `${y}年次 2月【後期再試験】`; desc = `猛勉強（体力 -${studyCost}）して進級を決めよう！`; btnLabel = "猛勉強して後期再試験へ ▶"; }
+      else if (mode === "national_exam") { title = "6年次 2月【歯科医師国家試験】"; desc = "一発勝負！合格基準：必修80pt以上・基礎70pt以上・臨床70pt以上（素点×体力%×ブレ±10%）"; btnLabel = "歯科医師国家試験に挑む ▶"; }
+
+      app.innerHTML = `
+        ${headerAndMatrixHTML}
+        <main>
+          <div class="story-card">
+            <div class="story-head-row">
+              <div class="story-head-text">
+                <div class="card-top-meta"><span class="event-category exam">試験フェーズ</span></div>
+                <div class="event-title">${title}</div>
+              </div>
+              <div class="scene-illus-wrap exam">${getSceneSVG("exam")}</div>
+            </div>
+            ${cond.msg ? `<div class="bubble-alert ${cond.level === "danger" ? "bubble-red" : "bubble-yellow"}">${cond.msg}</div>` : ""}
+            <div class="event-body">${desc}</div>
+          </div>
+        </main>
+        <div class="action-area">
+          <button class="btn btn-primary" onclick="runExamEvent('${mode}')">${btnLabel}</button>
+        </div>
+      `;
+      return;
+    }
+
+    if (mode === "summer_locked" || mode === "summer_repeat_restricted") {
+      const isLocked = (mode === "summer_locked");
+      app.innerHTML = `
+        ${headerAndMatrixHTML}
+        <main>
+          <div class="story-card">
+            <div class="story-head-row">
+              <div class="story-head-text">
+                <div class="card-top-meta"><span class="event-category exam">${isLocked ? "⚠️ 夏休みラボ禁止" : "🔒 留年年度自粛"}</span></div>
+                <div class="event-title">${isLocked ? "8月：前期再試験のため自習のみ" : "8月：基礎固め ＆ 体調調整"}</div>
+              </div>
+              <div class="scene-illus-wrap exam">${getSceneSVG(isLocked ? "study" : "season_aug")}</div>
+            </div>
+            <div class="event-body">${isLocked ? "7月試験に未達科目があるため、夏休みのラボ・学会は禁止です。" : "留年年度のため大型活動は自粛し、基礎固めを行います。"}</div>
+          </div>
+        </main>
+        <div class="action-area">
+          <button class="btn ${isLocked ? "btn-danger" : "btn-recover"}" onclick="executeCommand('${mode}')">
+            <div class="btn-top-row"><span>${isLocked ? "📖 再試験の自習を行う" : "📖 夏休みの基礎固め"}</span><span class="cost-tag">${isLocked ? "体力-8" : "体力回復"}</span></div>
+          </button>
+        </div>
+      `;
+      return;
+    }
+
+    const isSummer = (mode === "summer_free");
+    const studyCost = getStaminaCost("study");
+    const labCost = getStaminaCost(isSummer ? "summer_lab" : "lab");
+    const pracCost = getStaminaCost("practice");
+    const readyPoster = (isSummer && y >= 3 && state.flags.labVisits >= 3);
+    const readyAllDental = (isSummer && !state.flags.clubSuspended && !state.flags.allDentalHeroWon && safeNum(state.flags.consecutiveCampCount, 0) >= 4);
+
+    app.innerHTML = `
+      ${headerAndMatrixHTML}
+      <main>
+        <div class="story-card">
+          <div class="story-head-row">
+            <div class="story-head-text">
+              <div class="card-top-meta">
+                <span class="event-category ${isSummer ? "dynamic" : ""}">${isSummer ? "🌻 8月夏休み（全科目UP）" : `${y}年次 ${m}月`}</span>
+              </div>
+              <div class="event-title">${m}月は何に力を入れますか？</div>
+              <div style="font-size:0.64rem; font-weight:700; color:#0f766e;">対象：${targetInfo.label}</div>
+            </div>
+            <div class="scene-illus-wrap">${getSceneSVG(readyPoster ? "conference" : (y === 5 ? "practice_clinical" : getSeasonSceneKey(m)))}</div>
+          </div>
+          ${cond.msg ? `<div class="bubble-alert ${cond.level === "danger" ? "bubble-red" : "bubble-yellow"}">${cond.msg}</div>` : ""}
+          <div class="event-body">
+            ${readyPoster ? "夏休みの日本口腔基礎科学会でポスター発表に挑戦可能！" : readyAllDental ? "連続合宿の成果でオールデンタル本大会のチャンス！" : `今月は<strong>【${targetInfo.label}】</strong>が伸びる期間です（他科目は緩やかに忘却）。`}
+          </div>
+        </div>
+      </main>
+      <div class="action-area">
+        <div class="action-grid-2x2">
+          <button class="btn" onclick="executeCommand('study')">
+            <div class="btn-top-row"><span>📚 講義・対策</span><span class="cost-tag">-${studyCost}</span></div>
+            <span class="btn-sub">${y === 6 ? "基礎系↑↑・学力UP" : "対象科目↑↑・学力↑↑"}</span>
+          </button>
+          <button class="btn ${readyPoster ? "btn-world" : ""}" onclick="executeCommand('${isSummer ? "summer_lab" : "lab"}')">
+            <div class="btn-top-row"><span>${readyPoster ? "🎤 学会発表" : "🔬 研究室"}</span><span class="cost-tag">-${labCost}</span></div>
+            <span class="btn-sub">${readyPoster ? "ポスター賞狙い！" : "対象UP・技術/精神↑"}</span>
+          </button>
+          <button class="btn" onclick="executeCommand('practice')">
+            <div class="btn-top-row"><span>${y === 6 ? "📝 国試演習" : y === 5 ? "🏥 臨床実習" : "🦷 実習・実技"}</span><span class="cost-tag">-${pracCost}</span></div>
+            <span class="btn-sub">${y === 6 ? "必修/臨床↑↑・忘却防止" : "手技・技術↑↑"}</span>
+          </button>
+          <button class="btn ${readyAllDental ? "btn-world" : "btn-recover"}" onclick="executeCommand('social')">
+            <div class="btn-top-row"><span>${readyAllDental ? "🏅 オールデンタル" : "🤝 部活・休養"}</span><span class="cost-tag plus">回復</span></div>
+            <span class="btn-sub">${readyAllDental ? "大活躍スキル狙い！" : "体力・精神↑↑"}</span>
+          </button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  if (state.phase === "result") {
+    const ev = state.lastEvent;
+    const labelMap = { academic: "学力", skill: "技術", stamina: "体力", maxStamina: "最大体力", mental: "精神", charm: "魅力" };
+    const statDeltaHTML = Object.entries(state.lastDeltas || {})
+      .filter(([k, v]) => labelMap[k] && safeNum(v, 0) !== 0)
+      .map(([k, v]) => {
+        const num = safeNum(v, 0);
+        return `<span class="delta-pill ${num > 0 ? "delta-plus" : "delta-minus"}">${labelMap[k]}${num > 0 ? "+" + num : num}</span>`;
+      }).join("");
+    const plusSubjs = (state.lastSubjDeltas || []).filter(sd => sd.diff > 0);
+    const minusSubjs = (state.lastSubjDeltas || []).filter(sd => sd.diff < 0);
+    const plusHTML = plusSubjs.map(sd => `<span class="delta-pill delta-subj">${sd.name}+${sd.diff}</span>`).join("");
+    let minusHTML = "";
+    if (minusSubjs.length > 5) {
+      minusHTML = `<span class="delta-pill delta-forget" title="${minusSubjs.map(s => s.name + s.diff).join(' ')}">📉 忘却(${minusSubjs.length}科目 -1〜2pt)</span>`;
+    } else {
+      minusHTML = minusSubjs.map(sd => `<span class="delta-pill delta-forget">${sd.name}${sd.diff}</span>`).join("");
+    }
+    const subjDeltaHTML = plusHTML + minusHTML;
+
+    const nextBtnText = state.justPromotedToApril ? `${state.year}年次 4月の行動へ ▶` : state.month === 3 ? `${state.year + 1}年次へ進級 ▶` : "次の月へ進む ▶";
+
+    app.innerHTML = `
+      ${headerAndMatrixHTML}
+      <main>
+        <div class="story-card">
+          <div class="story-head-row">
+            <div class="story-head-text">
+              <div class="card-top-meta">
+                <span class="event-category ${ev.isMinus ? "minus" : ev.isWorld ? "world" : ev.isDynamic ? "dynamic" : ""}">${ev.category}</span>
+              </div>
+              <div class="event-title">${ev.title}</div>
+              ${state.lastLuck ? `<div style="font-size:0.63rem; font-weight:800; color:#b45309;">${state.lastLuck.label}</div>` : ""}
+            </div>
+            <div class="scene-illus-wrap">${getSceneSVG(state.lastScene || "campus")}</div>
+          </div>
+          <div class="event-body">${ev.body}</div>
+          ${ev.dialogue ? `<div class="dialogue-box"><div class="dialogue-speaker">${ev.speaker}</div><div>${ev.dialogue}</div></div>` : ""}
+          ${(statDeltaHTML || subjDeltaHTML) ? `<div class="result-banner"><div class="delta-list">${subjDeltaHTML}${statDeltaHTML}</div></div>` : ""}
+          ${state.newlyAwakened ? `
+            <div class="skill-emblem-box">
+              <div class="skill-emblem-svg">${getSkillEmblemSVG(Object.keys(DYNAMIC_SKILLS).find(k => DYNAMIC_SKILLS[k].name === state.newlyAwakened.name) || "hypothesis_note")}</div>
+              <div>
+                <div style="font-size:0.65rem; font-weight:800; color:#b45309;">✨ 動的能力開花！</div>
+                <div style="font-size:0.85rem; font-weight:900; color:#92400e;">${state.newlyAwakened.name}</div>
+                <div style="font-size:0.7rem; color:#78350f;">${state.newlyAwakened.desc}</div>
+              </div>
+            </div>
+          ` : ""}
+        </div>
+      </main>
+      <div class="action-area">
+        <button class="btn btn-primary" onclick="nextMonth()">${nextBtnText}</button>
+      </div>
+    `;
+    return;
+  }
+
+  if (state.phase === "exam_report") {
+    const rep = state.examReport;
+    const condBannerClass = rep.condStatus === "danger" ? "bubble-red" : rep.condStatus === "warn" ? "bubble-yellow" : "bubble-good";
+    app.innerHTML = `
+      ${headerAndMatrixHTML}
+      <main>
+        <div class="story-card">
+          <div class="card-top-meta"><span class="event-category exam">試験結果通知</span><span style="font-size:0.66rem; color:#64748b;">${rep.subtitle}</span></div>
+          <div class="event-title">${rep.title}</div>
+          <div class="bubble-alert ${condBannerClass}">${rep.condTitle}</div>
+          <div class="exam-list">
+            ${rep.rows.map(r => `
+              <div class="exam-row ${r.pass ? "pass" : "fail"}">
+                <span>${r.name}</span>
+                <span>${safeNum(r.score, 0)}点 <small>(素点${safeNum(r.baseScore, 0)}${r.varStr ? `/ブレ${r.varStr}` : ""})</small> ${r.pass ? "合格" : "未達"}</span>
+              </div>
+            `).join("")}
+          </div>
+          <div class="event-body">${rep.summary}</div>
+        </div>
+      </main>
+      <div class="action-area">
+        <button class="btn btn-primary" onclick="nextMonth()">${rep.forceNextYear ? `${state.year}年次 4月から再スタート ▶` : "次の月へ進む ▶"}</button>
+      </div>
+    `;
+    return;
+  }
+
+  if (state.phase === "ending") {
+    const end = state.ending;
+    const rarity = end.rarity || "R";
+    const pName = state.nickname || "デンつく";
+    app.innerHTML = `
+      ${headerAndMatrixHTML}
+      <main>
+        <div class="story-card" style="text-align:center;">
+          <div class="share-badge-box">
+            <div class="share-player-name">🏅 ${pName} さんのキャリア認定証</div>
+            <div class="share-meta-line">所属：${state.lab.name} ／ ルーツ：${state.root.name} ／ 留年：${state.repeatCount}回</div>
+          </div>
+          <div class="collector-card-frame rarity-${rarity}">
+            <div class="collector-card-inner">
+              <div class="collector-card-header"><span>${end.cardCode}</span><span>RARITY: ${rarity}</span></div>
+              ${getEndingCardSVG(end.id)}
+              <div class="collector-card-footer">✨ ${pName} ／ #デンつく #歯学生シミュレーター</div>
+            </div>
+          </div>
+          <div class="event-title">${end.title}</div>
+          <div style="display:flex; justify-content:center; margin:2px 0;">
+            <canvas id="radarCanvas" width="220" height="162"></canvas>
+          </div>
+          <div class="exam-list" style="text-align:left;">
+            ${end.rows.map(r => `
+              <div class="exam-row ${r.pass ? "pass" : "fail"}">
+                <span>${r.name}</span>
+                <span>${safeNum(r.score, 0)}点 ${r.pass ? "合格" : "未達"}</span>
+              </div>
+            `).join("")}
+          </div>
+          <div class="event-body" style="text-align:left;">${end.story}</div>
+          <div class="copyright-footer">© 2026 satokei（個人趣味フィクション）</div>
+        </div>
+      </main>
+      <div class="action-area">
+        <div class="action-grid-2x2">
+          <button class="btn btn-dex" onclick="openDex('endings')">🃏 カード図鑑 (${dex.endings.length}/11)</button>
+          <button class="btn btn-primary" onclick="showRootSelect()">次の周回へ ↻</button>
+        </div>
+      </div>
+    `;
+    drawPentagonRadarChart();
+  }
+
+function drawPentagonRadarChart() {
+  const canvas = document.getElementById("radarCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const cx = canvas.width / 2;
+  const cy = canvas.height / 2 + 4;
+  const radius = 52;
+  const keys = ["academic", "skill", "mental", "charm", "maxStamina"];
+  const labels = ["学力", "技術", "精神", "魅力", "体力"];
+  const maxVals = [3500, 3500, 3500, 3500, 220];
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  for (let level = 1; level <= 4; level++) {
+    const r = (radius / 4) * level;
+    ctx.beginPath();
+    for (let i = 0; i < 5; i++) {
+      const angle = (Math.PI * 2 * i) / 5 - Math.PI / 2;
+      const x = cx + r * Math.cos(angle);
+      const y = cy + r * Math.sin(angle);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  ctx.font = "bold 9.5px sans-serif";
+  ctx.fillStyle = "#1e293b";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  for (let i = 0; i < 5; i++) {
+    const angle = (Math.PI * 2 * i) / 5 - Math.PI / 2;
+    const x = cx + radius * Math.cos(angle);
+    const y = cy + radius * Math.sin(angle);
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(x, y);
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.stroke();
+
+    const lx = cx + (radius + 19) * Math.cos(angle);
+    const ly = cy + (radius + 14) * Math.sin(angle);
+    const val = safeNum(state.stats[keys[i]], 0);
+    ctx.fillText(`${labels[i]}(${val})`, lx, ly);
+  }
+
+  ctx.beginPath();
+  for (let i = 0; i < 5; i++) {
+    const val = Math.min(1, Math.max(0.08, safeNum(state.stats[keys[i]], 0) / maxVals[i]));
+    const r = radius * val;
+    const angle = (Math.PI * 2 * i) / 5 - Math.PI / 2;
+    const x = cx + r * Math.cos(angle);
+    const y = cy + r * Math.sin(angle);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = "rgba(15, 118, 110, 0.34)";
+  ctx.fill();
+  ctx.strokeStyle = "#0f766e";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+}
+
+function showRootSelect() {
+  const nickInputEl = document.getElementById("nicknameInput");
+  if (nickInputEl) {
+    state.pendingNickname = saveNickname(nickInputEl.value);
+  } else if (!state.pendingNickname) {
+    state.pendingNickname = getSavedNickname() || "デンつく";
+  }
+  state.phase = "select_root";
+  render();
+}
+function startActionPhase() { state.phase = "action"; render(); }
+function openSkillModal(id) {
+  const sk = DYNAMIC_SKILLS[id];
+  document.getElementById("modalSkillEmblem").innerHTML = getSkillEmblemSVG(id);
+  document.getElementById("modalSkillName").textContent = sk.name;
+  document.getElementById("modalSkillDesc").textContent = sk.desc;
+  document.getElementById("skillModal").style.display = "flex";
+}
+function closeModal() { document.getElementById("skillModal").style.display = "none"; }
+
+render();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
