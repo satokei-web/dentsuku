@@ -2253,6 +2253,9 @@ function chooseLabInAugust(labId, resumeAfterLocked = false) {
   if (resumeAfterLocked) {
     state.month = 9;
     state.phase = "result";
+  } else if (state.year === 1 && state.month === 8) {
+    // 1年次8月の配属選択後は、その月の行動（夏休みラボ／講義／実習／部活）を選べるようにする
+    state.phase = "action";
   } else {
     state.phase = "result";
   }
@@ -2960,9 +2963,10 @@ function executeCommand(cmd) {
 
   // 8月・3月連続合宿カウント
   const isCampMonth = (m === 8 || m === 3);
-  if (cmd === "social" && !state.flags.clubSuspended && isCampMonth) {
+  const isHomeClub = (state.clubType === "home");
+  if (cmd === "social" && !state.flags.clubSuspended && !isHomeClub && isCampMonth) {
     state.flags.consecutiveCampCount = safeNum(state.flags.consecutiveCampCount, 0) + 1;
-  } else if (isCampMonth && (cmd !== "social" || state.flags.clubSuspended)) {
+  } else if (isCampMonth && (cmd !== "social" || state.flags.clubSuspended || isHomeClub)) {
     state.flags.consecutiveCampCount = 0;
   }
 
@@ -3149,13 +3153,13 @@ function executeCommand(cmd) {
       const maxUp = (state.flags.clubCount % 2 === 0) ? (3 + Math.floor(Math.random() * 5)) : 0;
       statChanges = { stamina: stamRecover, maxStamina: maxUp, mental: 45, charm: 28 };
 
-      if (m === 8 && !state.flags.allDentalHeroWon && safeNum(state.flags.consecutiveCampCount, 0) >= 4) {
+      if (m === 8 && state.clubType !== "home" && !state.flags.allDentalHeroWon && safeNum(state.flags.consecutiveCampCount, 0) >= 4) {
         state.flags.allDentalHeroWon = true;
         sceneType = "conference";
         statChanges.charm += 85; statChanges.mental += 75; statChanges.maxStamina = safeNum(statChanges.maxStamina, 0) + 15;
         unlockSkill("all_dental_hero");
         eventObj = { category: "🏅 8月特別イベント：オールデンタル大活躍！！", isDynamic: true, isWorld: true, title: "全国歯学生の祭典・オールデンタルで堂々の大活躍！！", body: "8月と3月の連続合宿を乗り越え、夏の本大会で大活躍！仲間と栄光を分かち合い、精神力と魅力が飛躍的に高まった！", speaker: "部活の仲間一同", dialogue: "「お前が合宿を引っ張ってくれたおかげだ！最高にカッコよかったぞ！！」" };
-      } else if (!state.flags.clubOfficerDone && y === 3 && state.flags.clubCount >= 3 && safeNum(state.stats.charm, 0) >= 400) {
+      } else if (!state.flags.clubOfficerDone && state.clubType !== "home" && y === 3 && state.flags.clubCount >= 3 && safeNum(state.stats.charm, 0) >= 400) {
         state.flags.clubOfficerDone = true;
         statChanges.charm += 38; statChanges.mental += 42; statChanges.maxStamina = safeNum(statChanges.maxStamina, 0) + 10;
         unlockSkill("organizer");
@@ -3792,7 +3796,7 @@ function evaluateEnding(passedNationalExam, examRows, stamMod) {
   } else if (sk.includes("career_compass") && charm >= (isHygieneLab ? 1550 : 1800) && acad >= (isHygieneLab ? 1550 : 1700)) {
     end = { id: "policy_leader", rarity: "SSR", cardCode: "CARD No.05 [SSR]", badge: "★ 特殊キャリア：行政・歯科医師会", title: "歯科医療の未来を創る行政官・歯科医師会リーダー", subtitle: "『キャリアの羅針盤』が拓いた社会変革", condTitle: stamMod.title, condNote: stamMod.note, condStatus: stamMod.status, rows: examRows, story: "厚労省の歯科系技官・歯科医師会役員として医療政策を立案し、国全体の口腔の健康を守るリーダーとなった！" };
   } else if (acad >= (sk.includes("jadr_winner") ? 2280 : 2650) && (sk.includes("raw_data_eye") || sk.includes("cross_border")) && labVisits >= 5) {
-    end = { id: "pi_professor", rarity: "SR", cardCode: "CARD No.06 [SR]", badge: "王道基礎研究者ルート", title: `未知を拓く${state.lab.name} 教授・研究室主宰者（PI）`, subtitle: "世界の歯学を動かす科学者へ", condTitle: stamMod.title, condNote: stamMod.note, condStatus: stamMod.status, rows: examRows, story: "国家試験合格後、大学院・海外留学を経て母校の教授（PI）に就任！次世代に研究の魅力を伝える指導者となった。" };
+    end = { id: "pi_professor", rarity: "SR", cardCode: "CARD No.06 [SR]", badge: "王道基礎研究者ルート", title: `未知を拓く${state.lab && state.lab.id !== "undecided" ? state.lab.name : "基礎歯学"} 教授・研究室主宰者（PI）`, subtitle: "世界の歯学を動かす科学者へ", condTitle: stamMod.title, condNote: stamMod.note, condStatus: stamMod.status, rows: examRows, story: "国家試験合格後、大学院・海外留学を経て母校の教授（PI）に就任！次世代に研究の魅力を伝える指導者となった。" };
   } else if (acad >= 1900 && skill >= 1900 && (sk.includes("lab_bond") || labVisits >= 4)) {
     end = { id: "dual_career", rarity: "SR", cardCode: "CARD No.07 [SR]", badge: "ハイブリッド二刀流ルート", title: "臨床と研究を繋ぐ、二刀流の臨床・基礎歯科医", subtitle: "昼はチェアサイド、夜はラボで「なぜ？」を解明", condTitle: stamMod.title, condNote: stamMod.note, condStatus: stamMod.status, rows: examRows, story: "臨床医と社会人大学院の二刀流を選択し、臨床の疑問を基礎研究で解き明かす橋渡し研究者となった！" };
   } else if (skill >= 2080 && charm >= 1600) {
@@ -4278,9 +4282,9 @@ function render() {
 
 ${finalGradMsg}
 
-${state.lab.name}の指導教授や仲間たちと記念写真を撮り合い、それぞれの新しいステージへと旅立つ時が来た！</div>
+${state.lab && state.lab.id !== "undecided" ? `${state.lab.name}の指導教授や仲間たち` : "お世話になった先生方や仲間たち"}と記念写真を撮り合い、それぞれの新しいステージへと旅立つ時が来た！</div>
             <div class="dialogue-box">
-              <div class="dialogue-speaker">${state.lab.name} 指導教授 ＆ 同級生一同</div>
+              <div class="dialogue-speaker">${state.lab && state.lab.id !== "undecided" ? `${state.lab.name} 指導教授 ＆ 同級生一同` : "お世話になった先生方 ＆ 同級生一同"}</div>
               <div>「${pName}、卒業おめでとう！6年間本当によく頑張ったね。これからの活躍を心から応援しているよ！」</div>
             </div>
           </div>
@@ -4404,7 +4408,7 @@ ${state.lab.name}の指導教授や仲間たちと記念写真を撮り合い、
     const pracCost = getStaminaCost("practice");
     const hasLab = !!(state.lab && state.lab.id !== "undecided");
     const readyPoster = (hasLab && isSummer && y >= 3 && state.flags.labVisits >= 3);
-    const readyAllDental = (isSummer && !state.flags.clubSuspended && !state.flags.allDentalHeroWon && safeNum(state.flags.consecutiveCampCount, 0) >= 4);
+    const readyAllDental = (isSummer && state.clubType !== "home" && !state.flags.clubSuspended && !state.flags.allDentalHeroWon && safeNum(state.flags.consecutiveCampCount, 0) >= 4);
 
     app.innerHTML = `
       ${headerAndMatrixHTML}
