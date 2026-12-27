@@ -1,4 +1,4 @@
-const CACHE_NAME = "dentsuku-v28-cache";
+const CACHE_NAME = "dentsuku-v29-cache";
 const ASSETS = [
   "./",
   "./index.html",
